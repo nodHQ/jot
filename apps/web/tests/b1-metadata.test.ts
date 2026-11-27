@@ -7,6 +7,7 @@ const { publicOrigin, publishedPostMetadata, requestOrigin } =
   await import("../src/lib/post-metadata");
 const { default: sitemap } = await import("../src/app/sitemap");
 const { default: robots } = await import("../src/app/robots");
+const configuredApiOrigin = process.env.API_INTERNAL_URL || "http://127.0.0.1:8080";
 const { default: nextConfig } = await import("../next.config");
 const live: Snapshot = {
   title: "Live title",
@@ -111,10 +112,10 @@ test("feeds are served from the API at friendly addresses", async () => {
   const rewrites = (await nextConfig.rewrites!()) as { source: string; destination: string }[];
   expect(rewrites).toContainEqual({
     source: "/rss.xml",
-    destination: "http://127.0.0.1:8080/api/rss",
+    destination: `${configuredApiOrigin}/api/rss`,
   });
   expect(rewrites).toContainEqual({
     source: "/@:handle/rss.xml",
-    destination: "http://127.0.0.1:8080/api/authors/:handle/rss",
+    destination: `${configuredApiOrigin}/api/authors/:handle/rss`,
   });
 });

@@ -11,3 +11,5 @@ go.sum
 .env.*
 !.env.example
 docs/scaffold
+.superpowers
+docs/superpowers
