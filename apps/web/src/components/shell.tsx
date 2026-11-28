@@ -27,9 +27,11 @@ import { cn } from "@/lib/utils";
 import { GITHUB_URL, docLinks } from "@/lib/site";
 export function Header({
   tone = "plain",
+  reader = false,
   appOrigin,
 }: {
   tone?: "sky" | "plain";
+  reader?: boolean;
   /** Set on a custom domain, where app pages live on the app origin. */
   appOrigin?: string;
 }) {
@@ -50,9 +52,11 @@ export function Header({
     <header
       className={cn(
         "z-30 w-full",
-        sky
-          ? "absolute inset-x-0 top-0 text-white [--mark-fill:#fff]"
-          : "sticky top-0 border-b border-border bg-white/80 backdrop-blur-md",
+        reader
+          ? "sticky top-0 bg-background text-foreground [--mark-fill:var(--background)]"
+          : sky
+            ? "absolute inset-x-0 top-0 text-white [--mark-fill:#fff]"
+            : "sticky top-0 border-b border-border bg-white/80 backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
@@ -61,62 +65,64 @@ export function Header({
           href={app("/")}
           className={sky ? "text-white [&_svg]:text-ink" : undefined}
         />
-        <nav className="flex items-center gap-1">
-          {!loading &&
-            (user ? (
-              <>
-                <Button variant="secondary" size="sm" asChild>
-                  <Link href={app("/dashboard")}>dashboard</Link>
-                </Button>
-                <Button variant="primary" size="sm" asChild className="ml-2">
-                  <Link href={app("/editor/new")}>
-                    <Plus weight="bold" />
-                    new page
-                  </Link>
-                </Button>
-              </>
-            ) : (
-              <Link
-                href={app("/login")}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-2 text-[15px] font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2",
-                  sky
-                    ? "text-white focus-visible:ring-white/70 focus-visible:ring-offset-sky"
-                    : "text-sky-deep focus-visible:ring-sky/60 focus-visible:ring-offset-white",
-                )}
-              >
-                log in
-              </Link>
-            ))}
-          {user && (
-            <Sheet open={menu} onOpenChange={setMenu}>
-              <SheetTrigger asChild>
-                <IconButton label="Open menu" className="ml-2 md:hidden">
-                  <List weight="bold" />
-                </IconButton>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-72 gap-0 px-3 pb-5 pt-5">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <Brand href={app("/")} className="px-2" />
-                {menuActions.length > 0 && (
-                  <div className="mt-6 grid gap-2 px-1">
-                    {menuActions.map((item) => (
-                      <Button
-                        key={item.label}
-                        variant={"primary" in item && item.primary ? "primary" : "secondary"}
-                        asChild
-                      >
-                        <Link href={item.href} onClick={() => setMenu(false)}>
-                          {item.label}
-                        </Link>
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              </SheetContent>
-            </Sheet>
-          )}
-        </nav>
+        {!reader && (
+          <nav className="flex items-center gap-1">
+            {!loading &&
+              (user ? (
+                <>
+                  <Button variant="secondary" size="default" asChild>
+                    <Link href={app("/dashboard")}>dashboard</Link>
+                  </Button>
+                  <Button variant="primary" size="default" asChild className="ml-2">
+                    <Link href={app("/editor/new")}>
+                      <Plus weight="bold" />
+                      new page
+                    </Link>
+                  </Button>
+                </>
+              ) : (
+                <Link
+                  href={app("/login")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded-full px-2 text-[15px] font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2",
+                    sky
+                      ? "text-white focus-visible:ring-white/70 focus-visible:ring-offset-sky"
+                      : "text-sky-deep focus-visible:ring-sky/60 focus-visible:ring-offset-white",
+                  )}
+                >
+                  log in
+                </Link>
+              ))}
+            {user && (
+              <Sheet open={menu} onOpenChange={setMenu}>
+                <SheetTrigger asChild>
+                  <IconButton label="Open menu" className="ml-2 md:hidden">
+                    <List weight="bold" />
+                  </IconButton>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-72 gap-0 px-3 pb-5 pt-5">
+                  <SheetTitle className="sr-only">Menu</SheetTitle>
+                  <Brand href={app("/")} className="px-2" />
+                  {menuActions.length > 0 && (
+                    <div className="mt-6 grid gap-2 px-1">
+                      {menuActions.map((item) => (
+                        <Button
+                          key={item.label}
+                          variant={"primary" in item && item.primary ? "primary" : "secondary"}
+                          asChild
+                        >
+                          <Link href={item.href} onClick={() => setMenu(false)}>
+                            {item.label}
+                          </Link>
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </SheetContent>
+              </Sheet>
+            )}
+          </nav>
+        )}
       </div>
     </header>
   );

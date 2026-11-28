@@ -7,7 +7,7 @@ import {
   publishedPostMetadata,
 } from "@/lib/post-metadata";
 import { cn } from "@/lib/utils";
-import { Header, Footer } from "@/components/shell";
+import { Header } from "@/components/shell";
 import { Article, appearanceClass } from "@/components/document";
 import { publicSnapshot } from "@/components/post-parts";
 import { EngagementPanel } from "@/components/engagement";
@@ -43,8 +43,7 @@ export default async function Reading({
         appearanceClass(snapshot.appearance),
       )}
     >
-      <div aria-hidden="true" className="reading-progress" />
-      <Header appOrigin={appOrigin} />
+      <Header reader appOrigin={appOrigin} />
       <main className="min-h-[70vh]">
         <Article
           snapshot={snapshot}
@@ -55,11 +54,10 @@ export default async function Reading({
         <div className="px-5 pb-24 sm:px-8">
           <div className="mx-auto max-w-2xl space-y-12">
             <EngagementPanel post={post} appPostUrl={appPostUrl} />
-            <Subscribe username={post.author.username} name={post.author.name} />
+            <Subscribe compact username={post.author.username} name={post.author.name} />
           </div>
         </div>
       </main>
-      <Footer appOrigin={appOrigin} />
       <ViewBeacon postId={post.id} authorId={post.author.id} />
     </div>
   );

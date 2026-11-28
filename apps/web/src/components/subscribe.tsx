@@ -28,22 +28,39 @@ export function ProfileSubscriptionAction({
   );
 }
 
-export function Subscribe({ username, name }: { username: string; name: string }) {
+export function Subscribe({
+  username,
+  name,
+  compact = false,
+}: {
+  username: string;
+  name: string;
+  compact?: boolean;
+}) {
   const { user, loading, config, configError } = useSession();
   const [email, setEmail] = useState(""),
     [busy, setBusy] = useState(false),
     [done, setDone] = useState(false),
     [error, setError] = useState("");
   if (loading || user?.username === username) return null;
+  const Container = compact ? "div" : NotchedCard;
   return (
-    <NotchedCard
-      stripe="sky"
+    <Container
+      {...(!compact ? { stripe: "sky" as const } : {})}
       id="subscribe"
-      className="grid scroll-mt-24 gap-6 p-6 pb-10 sm:grid-cols-[112px_minmax(0,1fr)] sm:p-8 sm:pb-11"
+      className={
+        compact
+          ? "reader-subscribe scroll-mt-24 border-t border-border py-8"
+          : "grid scroll-mt-24 gap-6 p-6 pb-10 sm:grid-cols-[112px_minmax(0,1fr)] sm:p-8 sm:pb-11"
+      }
     >
       <div
         aria-hidden="true"
-        className="notched relative h-24 w-28 overflow-hidden bg-sky-soft sm:h-full sm:min-h-28"
+        className={
+          compact
+            ? "hidden"
+            : "notched relative h-24 w-28 overflow-hidden bg-sky-soft sm:h-full sm:min-h-28"
+        }
       >
         <Ground className="h-10" />
         <Critter
@@ -116,6 +133,6 @@ export function Subscribe({ username, name }: { username: string; name: string }
           </form>
         )}
       </section>
-    </NotchedCard>
+    </Container>
   );
 }

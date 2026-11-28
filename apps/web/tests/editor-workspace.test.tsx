@@ -310,7 +310,7 @@ describe("the workspace", () => {
       (button) => button.textContent === "publish",
     )!;
     expect(publish.querySelector("span")!.className).toContain("max-sm:sr-only");
-    expect(publish.className).toContain("max-sm:w-8");
+    expect(publish.className).toContain("max-sm:w-10");
   });
 
   test("the title keeps its height while the .md view hides it", async () => {

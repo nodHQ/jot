@@ -98,10 +98,10 @@ export function FlewOff({
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               {action}
-              <Button size="lg" variant={action ? "outline" : "default"} asChild>
+              <Button size="default" variant={action ? "outline" : "default"} asChild>
                 <Link href="/">home</Link>
               </Button>
-              <Button size="lg" variant="secondary" asChild>
+              <Button size="default" variant="secondary" asChild>
                 <Link href="/discover">discover pages</Link>
               </Button>
             </div>

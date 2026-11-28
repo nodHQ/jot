@@ -37,7 +37,7 @@ export function AccountAction({ mode }: { mode: "reset" | "forgot" }) {
       }
     >
       {done ? (
-        <Button size="lg" className="w-full" asChild>
+        <Button size="default" className="w-full" asChild>
           <Link href="/login">
             back to log in
             <ArrowRight weight="bold" />
@@ -110,7 +110,7 @@ export function AccountAction({ mode }: { mode: "reset" | "forgot" }) {
               </Link>
             </p>
           )}
-          <Button disabled={busy} size="lg" className="mt-1 w-full" type="submit">
+          <Button disabled={busy} size="default" className="mt-1 w-full" type="submit">
             {busy ? "one moment…" : reset ? "set new password" : "send reset link"}
             <ArrowRight weight="bold" />
           </Button>

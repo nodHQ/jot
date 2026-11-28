@@ -161,7 +161,7 @@ function MarkdownView({ className }: { className: string }) {
         <Button
           type="button"
           variant="primary"
-          size="sm"
+          size="default"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(markdown);
@@ -180,7 +180,7 @@ function MarkdownView({ className }: { className: string }) {
                 : "Copy Markdown"}
           </span>
         </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={downloadMarkdown}>
+        <Button type="button" variant="secondary" size="default" onClick={downloadMarkdown}>
           <DownloadSimple />
           Download
         </Button>

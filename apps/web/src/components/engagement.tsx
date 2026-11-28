@@ -7,6 +7,7 @@ import {
   BookmarkSimple,
   ChatCircle,
   Heart,
+  ShareNetwork,
   Prohibit,
   Trash,
 } from "@phosphor-icons/react";
@@ -255,9 +256,18 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
   const topLevel = data.comments.filter((comment) => !comment.parentId);
   const count = loading ? post.comments : data.comments.length;
   const join = appPostUrl || "/login";
+  const [linkCopied, setLinkCopied] = useState(false);
+  const copyPublicLink = async () => {
+    try {
+      await navigator.clipboard.writeText(appPostUrl || window.location.href.split("#")[0]!);
+      setLinkCopied(true);
+    } catch {
+      setError("Could not copy the link. Copy the address from your browser.");
+    }
+  };
   return (
     <section aria-label="Likes and comments" className="space-y-10">
-      <NotchedCard className="flex flex-wrap items-center justify-between gap-2 p-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-3">
         <div className="flex flex-wrap items-center gap-1">
           {user ? (
             <>
@@ -321,13 +331,12 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
               {count} {count === 1 ? "comment" : "comments"}
             </a>
           </Button>
-        </div>
-        {!user && (
-          <Button variant="secondary" size="sm" asChild className="mr-1">
-            <Link href={join}>{appPostUrl ? "join in on jot" : "log in to join in"}</Link>
+          <Button variant="tertiary" onClick={copyPublicLink}>
+            <ShareNetwork />
+            {linkCopied ? "Link copied" : "Share"}
           </Button>
-        )}
-      </NotchedCard>
+        </div>
+      </div>
       <ErrorMessage message={error} />
       <div id="comments" className="scroll-mt-24 space-y-6">
         <SectionHeader

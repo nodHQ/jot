@@ -273,3 +273,38 @@
     display: none;
   }
 }
+
+/* Published reading surfaces stay neutral; the app keeps its playful palette. */
+.reader-theme {
+  --background: #fff;
+  --foreground: #171717;
+  --card: #f7f7f7;
+  --card-foreground: #171717;
+  --muted: #f2f2f2;
+  --muted-foreground: #666;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  font-weight: 400;
+}
+.reader-theme.dark {
+  --background: #080808;
+  --foreground: #ededed;
+  --card: #1c1c1c;
+  --card-foreground: #ededed;
+  --muted: #242424;
+  --muted-foreground: #a3a3a3;
+  --border: #303030;
+  --input: #303030;
+}
+@media (prefers-color-scheme: dark) {
+  .reader-theme.theme-system {
+    --background: #080808;
+    --foreground: #ededed;
+    --card: #1c1c1c;
+    --card-foreground: #ededed;
+    --muted: #242424;
+    --muted-foreground: #a3a3a3;
+    --border: #303030;
+    --input: #303030;
+  }
+}

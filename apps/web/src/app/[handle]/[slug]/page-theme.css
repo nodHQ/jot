@@ -37,31 +37,3 @@
     color: var(--background);
   }
 }
-
-/* A thin accent line along the top that fills as the reader scrolls. Pure CSS, and only where
-   the browser has scroll timelines; elsewhere it stays hidden. */
-.reading-progress {
-  display: none;
-}
-@supports (animation-timeline: scroll()) {
-  .reading-progress {
-    display: block;
-    position: fixed;
-    inset-inline: 0;
-    top: 0;
-    z-index: 40;
-    height: 3px;
-    background: var(--primary);
-    transform-origin: 0 50%;
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes reading-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}

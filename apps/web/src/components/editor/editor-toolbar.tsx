@@ -162,7 +162,7 @@ export function EditorToolbar({
             aria-expanded={pages.open}
             aria-controls="editor-pages"
             onClick={pages.toggle}
-            className="size-8"
+            className="size-10"
           >
             <SidebarSimple weight="bold" />
           </TipButton>
@@ -187,7 +187,7 @@ export function EditorToolbar({
               document.getElementById(`editor-view-${target.id}`)?.focus(),
             );
           }}
-          className="relative grid shrink-0 grid-cols-2 rounded-full bg-background p-1 text-[13px]"
+          className="relative grid shrink-0 grid-cols-2 rounded-full bg-background p-1 text-sm font-medium"
         >
           <span
             aria-hidden="true"
@@ -208,8 +208,7 @@ export function EditorToolbar({
                 disabled={leaving}
                 onClick={() => pick(item.id)}
                 className={cn(
-                  "relative cursor-pointer rounded-full px-2.5 py-1 outline-none sm:px-3 transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed",
-                  item.id === "markdown" && "font-mono text-xs",
+                  "relative cursor-pointer rounded-full h-8 px-2.5 outline-none sm:px-3 transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed",
                   on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -230,7 +229,7 @@ export function EditorToolbar({
             disabled={leaving}
             onClick={togglePreview}
             className={cn(
-              "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] sm:px-2.5 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed disabled:opacity-50",
+              "inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm sm:px-4 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed disabled:opacity-50",
               preview ? cn("bg-white", chipShadow) : "hover:bg-sky-soft",
             )}
           >
@@ -247,14 +246,14 @@ export function EditorToolbar({
             aria-controls="editor-panel"
             disabled={busy}
             onClick={() => showPanel(panel ? null : lastPanel.current)}
-            className={cn("size-8", panel && "bg-sky-soft text-sky-deep")}
+            className={cn("size-10", panel && "bg-sky-soft text-sky-deep")}
           >
             <SlidersHorizontal weight="bold" />
           </TipButton>
           {post.published && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button size="sm" variant="secondary">
+                <Button size="default" variant="secondary">
                   Share
                 </Button>
               </DialogTrigger>
@@ -269,14 +268,14 @@ export function EditorToolbar({
             </Dialog>
           )}
           <Button
-            size="sm"
+            size="default"
             variant="primary"
             disabled={leaving}
             aria-expanded={panel === "publish"}
             aria-controls="editor-panel"
             onClick={() => showPanel(panel === "publish" ? null : "publish")}
             // Under 640px only the icon shows, so the strip fits a 320px screen.
-            className="h-8 max-sm:w-8 max-sm:px-0"
+            className="h-10 max-sm:w-10 max-sm:px-0"
           >
             <PaperPlaneTilt weight="fill" />
             <span className="max-sm:sr-only">

@@ -26,11 +26,11 @@ const buttonVariants = cva(
         link: "rounded-none text-sky-deep underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-5",
+        default: "h-10 px-4",
         sm: "h-8 px-3.5 text-xs",
         lg: "h-12 px-6 text-[15px]",
         landing: "h-12 w-36 px-4 text-[15px] sm:w-40",
-        icon: "size-8",
+        icon: "size-10",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

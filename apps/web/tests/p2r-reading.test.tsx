@@ -81,7 +81,11 @@ describe("reading page article", () => {
       );
       expect(html).toContain(family);
     }
-    const widths = { narrow: "max-w-xl", standard: "max-w-2xl", wide: "max-w-4xl" } as const;
+    const widths = {
+      narrow: "max-w-xl",
+      standard: "max-w-[720px]",
+      wide: "max-w-[840px]",
+    } as const;
     for (const [width, column] of Object.entries(widths)) {
       const html = renderToStaticMarkup(
         <Article
@@ -441,4 +445,30 @@ describe("moderation", () => {
     expect(container.querySelector('a[href="/login"]')).not.toBeNull();
     expect(container.querySelector("#comment")).toBeNull();
   });
+});
+
+test("article navigation targets unique headings and retains the saved section order", () => {
+  const content: DocNode = {
+    type: "doc",
+    content: [1, 2, 3].map(() => ({
+      type: "heading",
+      attrs: { level: 2 },
+      content: [text("Repeated heading")],
+    })),
+  };
+  const html = renderToStaticMarkup(
+    <Article
+      author={harper}
+      snapshot={snapshot(
+        { content, tags: ["database"], cover: "https://example.com/cover.png" },
+        { layout: ["cover", "header", "content", "author"] },
+      )}
+    />,
+  );
+  for (const index of [0, 1, 2]) {
+    expect(html).toContain(`id="section-root-${index}"`);
+    expect(html).toContain(`href="#section-root-${index}"`);
+  }
+  expect(html.indexOf("<figure")).toBeLessThan(html.indexOf("<header"));
+  expect(html.indexOf('aria-label="Tags"')).toBeGreaterThan(html.indexOf('id="section-root-2"'));
 });

@@ -17,8 +17,8 @@ const readingType = [
   "prose-blockquote:rounded-r-xl prose-blockquote:border-l-[3px] prose-blockquote:bg-primary/[0.06] prose-blockquote:py-[0.15em] prose-blockquote:pl-[1.1em] prose-blockquote:pr-[1em] prose-blockquote:font-normal prose-blockquote:not-italic [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none",
   // Inline code is a soft chip; code blocks are a dark slab with pixel corners in every theme.
   "prose-code:font-mono prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-[0.4em] [&_:not(pre)>code]:py-[0.15em] [&_:not(pre)>code]:text-[0.86em] [&_:not(pre)>code]:font-normal",
-  "prose-pre:notched prose-pre:rounded-none prose-pre:px-[1.3em] prose-pre:py-[1.15em] prose-pre:font-mono prose-pre:text-[0.82em] prose-pre:leading-[1.7] dark:prose-pre:bg-[#0e0f0d]",
-  "prose-img:notched prose-img:mx-auto prose-img:rounded-none prose-img:bg-muted",
+  "prose-pre:rounded-lg prose-pre:px-[1.3em] prose-pre:py-[1.15em] prose-pre:font-mono prose-pre:text-[0.82em] prose-pre:leading-[1.7] dark:prose-pre:bg-[#0e0f0d]",
+  "prose-img:mx-auto prose-img:rounded-lg prose-img:bg-muted",
   "prose-table:my-0 prose-table:text-[0.88em] prose-th:bg-muted prose-th:px-3.5 prose-th:py-2.5 prose-th:text-left prose-th:font-semibold prose-td:px-3.5 prose-td:py-2.5 [&_td>p]:my-0 [&_th>p]:my-0",
   "prose-li:my-[0.35em] prose-hr:mx-auto prose-hr:my-[2.6em] prose-hr:w-24 prose-hr:border-t-2 prose-hr:border-dashed prose-hr:border-primary/40",
 ].join(" ");
@@ -117,7 +117,7 @@ function renderNode(
     case "heading":
       return React.createElement(
         `h${Math.min(6, Math.max(1, Math.floor(Number(attrs.level)) || 2))}`,
-        { key },
+        { key, id: `section-${key.replaceAll(".", "-")}` },
         children,
       );
     case "bulletList":
@@ -263,9 +263,9 @@ export function themeClass(theme: Snapshot["appearance"]["theme"]) {
 }
 /** Theme and accent classes, for the article and for a page wrapping it. */
 export function appearanceClass(appearance: Snapshot["appearance"]) {
-  return cn(themeClass(appearance.theme), accents[appearance.accent]);
+  return cn("reader-theme", themeClass(appearance.theme), accents[appearance.accent]);
 }
-const textWidth = { narrow: "max-w-xl", standard: "max-w-2xl", wide: "max-w-4xl" };
+const textWidth = { narrow: "max-w-xl", standard: "max-w-[720px]", wide: "max-w-[840px]" };
 // The cover reaches a step past the text column.
 const coverWidth = { narrow: "max-w-3xl", standard: "max-w-4xl", wide: "max-w-5xl" };
 const typefaces = {
@@ -310,6 +310,19 @@ export function Article({
   /** Set on a custom domain, so tag links open discover on the app. */
   appOrigin?: string;
 }) {
+  const headings: { id: string; text: string; level: number }[] = [];
+  let remaining = maxNodes;
+  const walk = (node: DocNode, key = "root", depth = 0) => {
+    if (depth > 40 || headings.length >= 200 || remaining-- <= 0) return;
+    if (node.type === "heading")
+      headings.push({
+        id: `section-${key.replaceAll(".", "-")}`,
+        text: documentText(node),
+        level: Number(node.attrs?.level) || 2,
+      });
+    node.content?.forEach((child, i) => walk(child, `${key}.${i}`, depth + 1));
+  };
+  walk(snapshot.content);
   const a = snapshot.appearance;
   const cover = safeUrl(snapshot.cover, true);
   const face = typefaces[a.font] || typefaces.sans;
@@ -328,47 +341,31 @@ export function Article({
         {a.layout.map((section) => {
           if (section === "header")
             return (
-              <header key={section} className={width}>
-                {!!snapshot.tags?.length && (
-                  <ul aria-label="Tags" className="mb-7 flex flex-wrap gap-2 font-sans text-xs">
-                    {snapshot.tags.map((tag) => (
-                      <li key={tag}>
-                        <Link
-                          href={appHref(`/discover?tag=${encodeURIComponent(tag)}`, appOrigin)}
-                          className="inline-flex h-7 items-center rounded-full bg-primary/10 px-3 font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                        >
-                          #{tag}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              <header key={section} className="mx-auto w-full max-w-4xl text-center">
+                <p className="mb-7 font-sans text-sm text-muted-foreground">
+                  {publishedAt && (
+                    <>
+                      <time dateTime={publishedAt}>{date(publishedAt)}</time>
+                      <span aria-hidden="true"> · </span>
+                    </>
+                  )}
+                  {readingMinutes(snapshot.content)} min read
+                </p>
                 <h1 className={cn("text-balance", face.title)}>{snapshot.title || "untitled"}</h1>
                 {snapshot.subtitle && (
                   <p className="mt-5 text-pretty text-xl leading-relaxed text-muted-foreground sm:text-[1.375rem]">
                     {snapshot.subtitle}
                   </p>
                 )}
-                <div className="mt-9 flex items-center gap-3 border-y border-border py-4 font-sans">
-                  <Avatar user={author} />
-                  <div className="min-w-0 text-sm leading-5">
-                    <Link
-                      href={profile}
-                      className="font-medium transition-colors hover:text-primary"
-                    >
-                      {name}
-                    </Link>
-                    <p className="text-muted-foreground">
-                      {publishedAt && (
-                        <>
-                          <time dateTime={publishedAt}>{date(publishedAt).toLowerCase()}</time>
-                          <span aria-hidden="true"> · </span>
-                        </>
-                      )}
-                      {readingMinutes(snapshot.content)} min read
-                    </p>
-                  </div>
-                </div>
+                <p className="mt-7 font-sans text-base">
+                  By{" "}
+                  <Link
+                    href={profile}
+                    className="underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    {name}
+                  </Link>
+                </p>
               </header>
             );
           if (section === "cover")
@@ -377,7 +374,7 @@ export function Article({
                 <img
                   src={cover}
                   alt={snapshot.title ? `Cover for ${snapshot.title}` : "Post cover"}
-                  className="notched h-auto w-full"
+                  className="h-auto w-full rounded-lg"
                   fetchPriority="high"
                   referrerPolicy="no-referrer"
                 />
@@ -385,13 +382,63 @@ export function Article({
             ) : null;
           if (section === "content")
             return (
-              <section key={section} className={cn(width, face.body)}>
+              <section key={section} className={cn(width, face.body, "relative")}>
+                {headings.length > 2 && (
+                  <aside className="absolute right-full top-0 hidden h-full pr-12 min-[1400px]:block">
+                    <nav
+                      aria-label="Article sections"
+                      className="sticky top-28 grid w-48 gap-3 font-sans text-xs leading-5"
+                    >
+                      {headings.map((h) => (
+                        <a
+                          key={h.id}
+                          href={`#${h.id}`}
+                          className="text-muted-foreground hover:text-foreground"
+                          style={{ paddingLeft: h.level > 2 ? 12 : 0 }}
+                        >
+                          {h.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </aside>
+                )}
+                {headings.length > 2 && (
+                  <details className="mb-10 border-y border-border py-4 font-sans text-sm min-[1400px]:hidden">
+                    <summary className="cursor-pointer font-medium">On this page</summary>
+                    <nav aria-label="Table of contents" className="mt-4 grid gap-3">
+                      {headings.map((h) => (
+                        <a
+                          key={h.id}
+                          href={`#${h.id}`}
+                          className="text-muted-foreground hover:text-foreground"
+                          style={{ paddingLeft: h.level > 2 ? 16 : 0 }}
+                        >
+                          {h.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </details>
+                )}
                 <RichDocument document={snapshot.content} />
+                {!!snapshot.tags?.length && (
+                  <ul aria-label="Tags" className="mt-12 flex flex-wrap gap-2 font-sans text-xs">
+                    {snapshot.tags.map((tag) => (
+                      <li key={tag}>
+                        <Link
+                          href={appHref(`/discover?tag=${encodeURIComponent(tag)}`, appOrigin)}
+                          className="inline-flex h-7 items-center rounded-full bg-muted px-3 font-medium text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                        >
+                          #{tag}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             );
           return (
             <footer key={section} className={cn(width, "font-sans")}>
-              <div className="notched relative isolate flex items-start gap-4 bg-border p-5 pb-9 before:absolute before:inset-px before:-z-10 before:bg-card before:notched sm:p-6 sm:pb-10">
+              <div className="relative flex items-start gap-5 border-t border-border py-8">
                 <Avatar user={author} className="size-14 text-xl" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-muted-foreground">written by</p>
@@ -416,10 +463,7 @@ export function Article({
                     />
                   </Link>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-1.5 bottom-1.5 h-1.5 bg-primary/20"
-                />
+                <span aria-hidden="true" className="hidden" />
               </div>
             </footer>
           );

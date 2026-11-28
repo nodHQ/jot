@@ -139,13 +139,13 @@ export function SubscriptionAction({ unsubscribe = false }: { unsubscribe?: bool
               )}
               <div className="mt-7 flex flex-wrap justify-center gap-2.5">
                 {stage === "done" ? (
-                  <Button size="lg" variant="secondary" asChild>
+                  <Button size="default" variant="secondary" asChild>
                     <Link href="/discover">browse discover</Link>
                   </Button>
                 ) : (
                   <>
                     {(stage === "ready" || error !== missingToken) && (
-                      <Button size="lg" disabled={busy} onClick={run}>
+                      <Button size="default" disabled={busy} onClick={run}>
                         {busy
                           ? "one moment…"
                           : stage === "failed"
@@ -156,7 +156,7 @@ export function SubscriptionAction({ unsubscribe = false }: { unsubscribe?: bool
                       </Button>
                     )}
                     {stage === "failed" && (
-                      <Button size="lg" variant="secondary" asChild>
+                      <Button size="default" variant="secondary" asChild>
                         <Link href="/discover">browse discover</Link>
                       </Button>
                     )}

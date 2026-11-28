@@ -8,7 +8,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       eyebrow="something went wrong"
       sub="we couldn't load this page. try again in a moment."
       action={
-        <Button size="lg" onClick={reset}>
+        <Button size="default" onClick={reset}>
           try again
         </Button>
       }

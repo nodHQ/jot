@@ -43,7 +43,7 @@ export default function Verify() {
       }
     >
       {done ? (
-        <Button size="lg" className="w-full" asChild>
+        <Button size="default" className="w-full" asChild>
           <Link href="/settings">
             back to settings
             <ArrowRight weight="bold" />
@@ -54,7 +54,7 @@ export default function Verify() {
           <ErrorMessage message={error} />
           {sent ? null : user ? (
             <Button
-              size="lg"
+              size="default"
               className="w-full"
               disabled={busy}
               onClick={() =>
@@ -67,7 +67,7 @@ export default function Verify() {
               {busy ? "one moment…" : "send a new link"}
             </Button>
           ) : (
-            <Button size="lg" className="w-full" asChild>
+            <Button size="default" className="w-full" asChild>
               <Link href="/login?next=%2Fsettings">log in to send a new link</Link>
             </Button>
           )}
@@ -97,7 +97,7 @@ export default function Verify() {
           }}
         >
           <ErrorMessage message={error} />
-          <Button disabled={busy} size="lg" className="w-full" type="submit">
+          <Button disabled={busy} size="default" className="w-full" type="submit">
             {busy ? "one moment…" : "verify email"}
             <ArrowRight weight="bold" />
           </Button>

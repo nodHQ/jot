@@ -731,7 +731,7 @@ export function Demo() {
                   <div
                     role="tablist"
                     aria-label="View"
-                    className="flex rounded-full bg-background p-1 text-[13px]"
+                    className="grid grid-cols-2 rounded-full bg-background p-1 text-sm font-medium"
                   >
                     {modes.map((item) => (
                       <button
@@ -741,7 +741,7 @@ export function Demo() {
                         aria-selected={mode === item.id}
                         onClick={() => setMode(item.id)}
                         className={cn(
-                          "relative cursor-pointer rounded-full px-3 py-1 transition-colors",
+                          "relative h-8 cursor-pointer rounded-full px-3 transition-colors",
                           mode === item.id
                             ? "text-foreground"
                             : "text-muted-foreground hover:text-foreground",
@@ -755,9 +755,7 @@ export function Demo() {
                   <div className="ml-auto flex items-center gap-2">
                     <Dialog open={shareOpen} onOpenChange={setShareOpen}>
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="secondary">
-                          Share
-                        </Button>
+                        <Button variant="secondary">Share</Button>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogTitle>Share your page</DialogTitle>
@@ -785,7 +783,7 @@ export function Demo() {
                         )}
                       </DialogContent>
                     </Dialog>
-                    <Button size="sm" onClick={() => setTab("publish")}>
+                    <Button onClick={() => setTab("publish")}>
                       {published ? "published" : "publish"}
                     </Button>
                   </div>

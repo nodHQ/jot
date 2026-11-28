@@ -163,7 +163,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
           )}
         </div>
         <ErrorMessage message={error} />
-        <Button disabled={busy} size="lg" className="mt-1 w-full" type="submit">
+        <Button disabled={busy} size="default" className="mt-1 w-full" type="submit">
           {busy ? "one moment…" : signup ? "create your account" : "log in"}
           <ArrowRight weight="bold" />
         </Button>
