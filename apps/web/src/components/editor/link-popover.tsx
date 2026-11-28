@@ -68,7 +68,7 @@ export function LinkPopover({ editor, onClose }: { editor: Editor; onClose: () =
             }
           }}
         />
-        <Button type="button" variant="sky" size="sm" className="h-9" onClick={apply}>
+        <Button type="button" variant="primary" size="sm" onClick={apply}>
           apply
         </Button>
       </div>
@@ -82,7 +82,7 @@ export function LinkPopover({ editor, onClose }: { editor: Editor; onClose: () =
           <Button
             type="button"
             size="sm"
-            variant="ghost"
+            variant="tertiary"
             className="text-destructive hover:bg-destructive/10"
             onClick={() => {
               editor.chain().focus().extendMarkRange("link").unsetLink().run();
@@ -92,7 +92,7 @@ export function LinkPopover({ editor, onClose }: { editor: Editor; onClose: () =
             remove link
           </Button>
         )}
-        <Button type="button" size="sm" variant="ghost" onClick={close}>
+        <Button type="button" size="sm" variant="tertiary" onClick={close}>
           cancel
         </Button>
       </div>

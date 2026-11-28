@@ -285,7 +285,8 @@ describe("pages", () => {
     expect(plain(html)).toContain("Harper");
     expect(plain(html)).toContain("no pages yet.");
     expect(html).toContain('href="/@harper/rss.xml"');
-    expect(html).toContain('href="#subscribe"');
+    // Session-dependent subscription controls stay hidden until hydration.
+    expect(html).not.toContain('href="#subscribe"');
     expect(html).not.toContain("on-sky mt-2.5");
   });
   test("on a custom domain the profile's app links point at the app origin", async () => {

@@ -23,6 +23,7 @@ export function AccountAction({ mode }: { mode: "reset" | "forgot" }) {
     [error, setError] = useState("");
   return (
     <AuthLayout
+      variant="recovery"
       eyebrow="your account"
       title={reset ? "a fresh start." : "find your way back."}
       sub={
@@ -93,7 +94,7 @@ export function AccountAction({ mode }: { mode: "reset" | "forgot" }) {
               <Input
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="harper@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

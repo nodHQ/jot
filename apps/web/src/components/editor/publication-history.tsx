@@ -6,8 +6,18 @@ import { Skeleton } from "../ui/skeleton";
 import { Critter } from "../world/critters";
 import { useEditorController } from "./editor-controller";
 export function PublicationHistory() {
-  const { busy, uploads, revisionLoading, revisions, restoreRevision, deletePost } =
-    useEditorController();
+  const {
+    post,
+    publicationChanged,
+    busy,
+    uploads,
+    revisionLoading,
+    revisionError,
+    loadPublicationHistory,
+    revisions,
+    restoreRevision,
+    deletePost,
+  } = useEditorController();
   const disabled = busy || uploads > 0;
   return (
     <section aria-label="History" className="space-y-5">
@@ -17,50 +27,83 @@ export function PublicationHistory() {
           <Skeleton className="h-12 w-full rounded-xl" />
           <Skeleton className="h-12 w-full rounded-xl" />
         </div>
+      ) : revisionError ? (
+        <div>
+          <p role="alert" className="text-sm text-destructive">
+            {revisionError}
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => void loadPublicationHistory()}>
+            retry history
+          </Button>
+        </div>
       ) : !revisions.length ? (
         <div className="flex gap-2.5 rounded-xl bg-background p-3 text-sm leading-6 text-muted-foreground">
           <Critter kind="book" className="size-6 shrink-0" />
           publish once and every edition is kept here.
         </div>
       ) : (
-        <ol className="relative space-y-1 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-0.5 before:bg-border">
+        <ol className="relative ml-1 space-y-5 before:absolute before:bottom-4 before:left-[5px] before:top-2 before:w-px before:bg-border">
           {revisions.map((revision, i) => (
-            <li
-              key={revision.id}
-              className="relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-background"
-            >
+            <li key={revision.id} className="group/edition relative pl-6">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "size-3 shrink-0 rounded-full border-2 border-white ring-1",
+                  "absolute left-0 top-1 size-3 rounded-full border-2 border-white ring-1",
                   i === 0 ? "bg-grass-2 ring-grass-2" : "bg-white ring-border",
                 )}
               />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm">
-                  edition {revision.number}{" "}
-                  <span className="text-muted-foreground">· {date(revision.createdAt)}</span>
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {revision.title || "untitled"}
-                </span>
-              </span>
-              <button
-                type="button"
-                disabled={disabled}
-                aria-label={`Restore edition ${revision.number} into the draft`}
-                onClick={() => restoreRevision(revision.id)}
-                className="shrink-0 cursor-pointer rounded-full bg-background px-2.5 py-1 text-xs outline-none transition-colors hover:bg-sky-soft focus-visible:ring-2 focus-visible:ring-sky disabled:cursor-not-allowed disabled:opacity-50"
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium">edition {revision.number}</span>
+                {i === 0 && post.published ? (
+                  <span className="inline-flex h-8 items-center text-xs text-muted-foreground">
+                    Live edition
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={disabled}
+                    className="opacity-0 transition-opacity group-hover/edition:opacity-100 group-focus-within/edition:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                    aria-label={`Restore edition ${revision.number} into the draft`}
+                    onClick={() => restoreRevision(revision.id)}
+                  >
+                    restore
+                  </Button>
+                )}
+              </div>
+              {i === 0 && post.published && publicationChanged && (
+                <div className="mt-2">
+                  <Button
+                    variant="tertiary"
+                    size="sm"
+                    disabled={disabled}
+                    className="text-muted-foreground opacity-0 transition-opacity group-hover/edition:opacity-100 group-focus-within/edition:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                    onClick={() => restoreRevision(revision.id)}
+                  >
+                    Revert draft to live
+                  </Button>
+                </div>
+              )}
+              <time
+                dateTime={revision.createdAt}
+                className="mt-1 block text-xs text-muted-foreground"
               >
-                restore
-              </button>
+                {date(revision.createdAt)}
+              </time>
+              <p
+                title={revision.title || "untitled"}
+                className="mt-1 truncate text-xs text-muted-foreground"
+              >
+                {revision.title || "untitled"}
+              </p>
             </li>
           ))}
         </ol>
       )}
       <div className="border-t border-dashed border-border pt-5">
         <Button
-          variant="ghost"
+          variant="tertiary"
           size="sm"
           className="text-destructive hover:bg-destructive/10"
           disabled={disabled}

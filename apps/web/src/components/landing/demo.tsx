@@ -3,10 +3,11 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUp,
+  ArrowUpRight,
+  ClipboardText,
   Check,
   CircleNotch,
   ClockCounterClockwise,
-  Eye,
   MagnifyingGlass,
   PaintBrush,
   PaperPlaneTilt,
@@ -15,6 +16,16 @@ import {
   Square,
   X,
 } from "@phosphor-icons/react";
+import { SchedulePicker } from "../editor/schedule-picker";
+import {
+  Dialog,
+  DialogClose,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "../ui/dialog";
+import { Button, buttonVariants } from "../ui/button";
 import { cn, slugify } from "@/lib/utils";
 import { Critter, type CritterKind } from "@/components/world/critters";
 import { DEMO_LIMIT, demoTitle, parseDemoNote, type DemoBlock } from "./demo-parse";
@@ -139,10 +150,10 @@ const editionsOf = (note: string) => [
   },
 ];
 // A fixed day keeps server and browser renders identical.
-const day = "tue";
+const day = "scheduled";
 const modes = [
   { id: "page", label: "page" },
-  { id: "export", label: ".md export" },
+  { id: "export", label: ".md" },
 ] as const;
 
 // Keywords pick up the page accent, so code looks highlighted without a dark theme.
@@ -384,12 +395,21 @@ export function Demo() {
   );
   // Live pages that have their next edition scheduled; the current edition stays live.
   const [queued, setQueued] = useState<Record<string, boolean>>({});
-  const [emailed, setEmailed] = useState<Record<string, boolean>>({});
+  const [, setEmailed] = useState<Record<string, boolean>>({});
   const [shared, setShared] = useState<Record<string, boolean>>({ budget: true });
   const [copied, setCopied] = useState(false);
   const [email, setEmail] = useState(false);
-  const [schedule, setSchedule] = useState(false);
-  const [time, setTime] = useState("09:00");
+  const [schedules, setSchedules] = useState<Record<string, boolean>>({});
+  const [times, setTimes] = useState<Record<string, string>>({});
+  const [scheduledTimes, setScheduledTimes] = useState<Record<string, string>>({});
+  const schedule = schedules[active] ?? false;
+  const time = times[active] ?? "";
+  const setSchedule = (value: boolean) => setSchedules((all) => ({ ...all, [active]: value }));
+  const setTime = (value: string) => setTimes((all) => ({ ...all, [active]: value }));
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareCopy, setShareCopy] = useState<"idle" | "copied" | "error">("idle");
+  const shareRequest = useRef(0);
+  const shareTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [assist, setAssist] = useState<AssistMode>("grammar");
   const [asked, setAsked] = useState("");
   const [flying, setFlying] = useState(0);
@@ -404,6 +424,8 @@ export function Demo() {
     () => () => {
       clearTimeout(saveTimer.current);
       clearTimeout(copyTimer.current);
+      clearTimeout(shareTimer.current);
+      shareRequest.current++;
     },
     [],
   );
@@ -417,6 +439,23 @@ export function Demo() {
     if (canvas.current) canvas.current.scrollTop = 0;
   }, [active, mode]);
   const url = address[active] ?? addressOf(note);
+  useEffect(() => {
+    shareRequest.current++;
+    clearTimeout(shareTimer.current);
+    setShareCopy("idle");
+  }, [shareOpen, url]);
+  const copyPublicLink = async () => {
+    const request = ++shareRequest.current;
+    clearTimeout(shareTimer.current);
+    try {
+      await navigator.clipboard.writeText(url);
+      if (request !== shareRequest.current) return;
+      setShareCopy("copied");
+      shareTimer.current = setTimeout(() => setShareCopy("idle"), 1400);
+    } catch {
+      if (request === shareRequest.current) setShareCopy("error");
+    }
+  };
   // Export names the file after the page address, like the real download.
   const file = `${address[active] || title !== "untitled" ? url.split("/").pop() : "untitled"}.md`;
   const pages: Page[] = [
@@ -443,9 +482,13 @@ export function Demo() {
   const shareLink = `/share/${active}-q8vzx2kt`;
   const metaOf = (item: Page) => {
     const itemStatus = status[item.id] ?? item.status;
-    if (queued[item.id]) return `${itemStatus} · next edition ${day} ${time}`;
+    const time = scheduledTimes[item.id];
+    if (queued[item.id])
+      return `${itemStatus} · next edition ${time ? new Date(time).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", hour12: true }) : day}`;
     if (itemStatus === item.status) return item.meta;
-    return itemStatus === "scheduled" ? `scheduled · ${day} ${time}` : `${itemStatus} · just now`;
+    return itemStatus === "scheduled"
+      ? `scheduled · ${time ? new Date(time).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", hour12: true }) : day}`
+      : `${itemStatus} · just now`;
   };
   const shown = pages.filter((item) =>
     titleOf(notes[item.id] ?? "")
@@ -474,8 +517,10 @@ export function Demo() {
     );
   };
   const publish = () => {
+    if (schedule && !time) return;
     setAddress((all) => ({ ...all, [active]: url }));
     setEmailed((all) => ({ ...all, [active]: emailing }));
+    setScheduledTimes((all) => ({ ...all, [active]: schedule ? time : "" }));
     setQueued((all) => ({ ...all, [active]: schedule && published }));
     if (!(schedule && published)) {
       const next = schedule ? "scheduled" : visibility[active] === "unlisted" ? "unlisted" : "live";
@@ -546,9 +591,9 @@ export function Demo() {
           }
         >
           <Window title="jot">
-            <div className="grid md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_290px]">
+            <div className="grid md:grid-cols-[230px_minmax(0,1fr)] lg:h-[760px] lg:grid-cols-[240px_minmax(0,1fr)_300px]">
               {/* pages */}
-              <aside className="flex gap-2 overflow-x-auto border-b border-border bg-background/50 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-col md:overflow-visible md:border-b-0 md:border-r">
+              <aside className="flex gap-2 overflow-x-auto border-b border-border bg-background/50 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
                 <div className="hidden h-9 items-center justify-end gap-1.5 md:flex">
                   <AnimatePresence initial={false} mode="popLayout">
                     {searching ? (
@@ -632,8 +677,7 @@ export function Demo() {
                         )}
                         <span
                           className={cn(
-                            "relative grid size-10 shrink-0 place-items-center rounded-xl",
-                            item.tint,
+                            "relative grid size-10 shrink-0 place-items-center rounded-xl bg-white shadow-sm",
                           )}
                         >
                           <Critter
@@ -678,14 +722,11 @@ export function Demo() {
                     H
                   </span>
                   <span className="text-xs font-medium">harper</span>
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {pages.length} pages
-                  </span>
                 </div>
               </aside>
 
               {/* page */}
-              <div className="flex min-w-0 flex-col">
+              <div className="flex min-h-0 min-w-0 flex-col">
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
                   <div
                     role="tablist"
@@ -711,6 +752,43 @@ export function Demo() {
                       </button>
                     ))}
                   </div>
+                  <div className="ml-auto flex items-center gap-2">
+                    <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" variant="secondary">
+                          Share
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogTitle>Share your page</DialogTitle>
+                        <DialogDescription>
+                          This is an example address. Publish your own page to get a working link.
+                        </DialogDescription>
+                        <p className="break-all rounded-xl border border-border p-3 font-mono text-sm">
+                          {url}
+                        </p>
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <DialogClose asChild>
+                            <Button variant="secondary" onClick={() => setMode("page")}>
+                              Open page <ArrowUpRight />
+                            </Button>
+                          </DialogClose>
+                          <Button onClick={copyPublicLink}>
+                            <ClipboardText />
+                            {shareCopy === "copied" ? "Copied" : "Copy link"}
+                          </Button>
+                        </div>
+                        {shareCopy === "error" && (
+                          <p role="alert" className="text-sm text-destructive">
+                            Could not copy. Select the address above and copy it manually.
+                          </p>
+                        )}
+                      </DialogContent>
+                    </Dialog>
+                    <Button size="sm" onClick={() => setTab("publish")}>
+                      {published ? "published" : "publish"}
+                    </Button>
+                  </div>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={saving ? "saving" : "saved"}
@@ -735,7 +813,7 @@ export function Demo() {
                   // A free canvas like the editor: the words sit on the dot grid, no page card.
                   // The theme colors the whole canvas, so dark reads as dark.
                   className={cn(
-                    "h-[420px] overflow-y-auto bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-[size:18px_18px] px-4 py-6 outline-none transition-colors [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky/50 [&::-webkit-scrollbar]:hidden md:h-[520px] md:px-8 md:py-10",
+                    "h-[420px] overflow-y-auto bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-[size:18px_18px] px-4 py-6 outline-none transition-colors [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky/50 [&::-webkit-scrollbar]:hidden md:h-[520px] lg:h-auto lg:min-h-0 lg:flex-1 md:px-8 md:py-10",
                     themes[theme],
                   )}
                 >
@@ -778,7 +856,7 @@ export function Demo() {
                     event.preventDefault();
                     send();
                   }}
-                  className="border-t border-border p-3"
+                  className="shrink-0 bg-white p-3"
                 >
                   <div className="flex items-end gap-2 rounded-2xl bg-white p-1.5 pl-4 shadow-[0_0_0_1px_var(--border)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--sky)]">
                     <label className="flex-1">
@@ -801,8 +879,8 @@ export function Demo() {
                       type="submit"
                       aria-label="Add to page"
                       whileTap={{ scale: 0.85 }}
-                      animate={{ backgroundColor: draft.trim() ? "#2f6fc0" : "#16140f" }}
-                      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-white"
+                      disabled={!draft.trim()}
+                      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0866ff] text-white disabled:opacity-45"
                     >
                       <ArrowUp weight="bold" className="size-4" />
                     </motion.button>
@@ -811,7 +889,7 @@ export function Demo() {
               </div>
 
               {/* settings */}
-              <div className="border-t border-border p-4 md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
+              <div className="scrollbar-none min-h-0 min-w-0 overflow-x-hidden overflow-y-auto border-t border-border p-4 md:col-span-2 lg:col-span-1 lg:border-l lg:border-t-0">
                 <div className="flex flex-col items-center pb-4 pt-2 text-center">
                   <motion.span
                     key={active}
@@ -819,8 +897,7 @@ export function Demo() {
                     animate={{ scale: 1, rotate: 0 }}
                     whileHover={{ rotate: [0, -8, 8, 0], transition: { duration: 0.5 } }}
                     transition={{ type: "spring", stiffness: 400, damping: 14 }}
-                    className="grid size-16 place-items-center rounded-2xl transition-colors"
-                    style={{ background: `${accents[accent]}1f` }}
+                    className="grid size-16 place-items-center rounded-2xl bg-white shadow-sm"
                   >
                     <Critter kind={page.kind} className="size-11" />
                   </motion.span>
@@ -829,7 +906,11 @@ export function Demo() {
                     {pageStatus} · {words} words
                   </p>
                 </div>
-                <div role="tablist" aria-label="Page settings" className="grid grid-cols-4 gap-1">
+                <div
+                  role="tablist"
+                  aria-label="Page settings"
+                  className="grid grid-cols-4 gap-1 border-b border-border"
+                >
                   {tabs.map((item) => (
                     <button
                       key={item.id}
@@ -838,18 +919,12 @@ export function Demo() {
                       aria-selected={tab === item.id}
                       onClick={() => setTab(item.id)}
                       className={cn(
-                        "relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs transition-colors",
+                        "relative flex cursor-pointer flex-col items-center gap-1 border-b-2 py-3 text-xs transition-colors",
                         tab === item.id
-                          ? "text-foreground"
-                          : "text-muted-foreground hover:text-foreground",
+                          ? "border-sky text-sky-deep"
+                          : "border-transparent text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {tab === item.id && (
-                        <motion.span
-                          layoutId="demo-tab"
-                          className="absolute inset-0 rounded-xl bg-background"
-                        />
-                      )}
                       <item.icon
                         weight={tab === item.id ? "fill" : "regular"}
                         className="relative size-4"
@@ -860,8 +935,7 @@ export function Demo() {
                 </div>
                 <motion.div
                   key={tab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={false}
                   transition={{ duration: 0.2 }}
                   className="mt-4 min-h-64"
                 >
@@ -967,7 +1041,7 @@ export function Demo() {
                                 }
                               }}
                               placeholder="add a tag"
-                              className="min-w-16 flex-1 bg-transparent px-1 text-xs outline-none placeholder:text-muted-foreground"
+                              className="w-0 min-w-16 flex-1 bg-transparent px-1 text-xs outline-none placeholder:text-muted-foreground"
                             />
                           )}
                         </div>
@@ -999,21 +1073,14 @@ export function Demo() {
                           onChange={setSchedule}
                         />
                         {schedule && (
-                          <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
-                            schedule for
-                            <span className="flex items-center gap-1.5 text-xs">
-                              {day}
-                              <input
-                                type="time"
-                                aria-label="Time"
-                                value={time}
-                                onChange={(event) =>
-                                  event.target.value && setTime(event.target.value)
-                                }
-                                className="rounded-full bg-background px-2.5 py-1 text-xs outline-none focus:shadow-[0_0_0_2px_var(--sky)]"
-                              />
-                            </span>
-                          </label>
+                          <div className="px-3.5 py-2.5">
+                            <SchedulePicker
+                              value={time}
+                              onChange={setTime}
+                              disabled={false}
+                              error=""
+                            />
+                          </div>
                         )}
                         <Switch
                           label="private draft link"
@@ -1048,17 +1115,18 @@ export function Demo() {
                       <motion.button
                         type="button"
                         onClick={publish}
-                        disabled={title === "untitled"}
-                        whileTap={{ scale: 0.96, y: 2 }}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sky py-2.5 text-sm font-medium text-white shadow-[0_4px_0_var(--sky-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                        disabled={title === "untitled" || (schedule && !time)}
+                        className={cn(buttonVariants({ variant: "primary" }), "w-full")}
                       >
                         <PaperPlaneTilt weight="fill" className="size-4" />
                         {title === "untitled"
                           ? "add a # title to publish"
                           : schedule
-                            ? `schedule for ${day} ${time}`
+                            ? time
+                              ? "schedule publish"
+                              : "choose publish time"
                             : published
-                              ? "publish again"
+                              ? "publish changes"
                               : "publish"}
                       </motion.button>
                       <AnimatePresence>
@@ -1076,28 +1144,6 @@ export function Demo() {
                             </motion.span>
                           ))}
                       </AnimatePresence>
-                      {pageStatus !== "draft" && (
-                        <motion.p
-                          key={flying}
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="flex items-center gap-2 rounded-xl bg-[#dff5e3] px-3 py-2 font-mono text-xs text-grass-3"
-                        >
-                          <Eye weight="bold" className="size-3.5 shrink-0" />
-                          <span className="truncate">
-                            {queued[active]
-                              ? `next edition goes live ${day} ${time}`
-                              : pageStatus === "scheduled"
-                                ? `goes live ${day} ${time}`
-                                : `${pageStatus} at ${url}`}
-                            {emailed[active] && pageStatus !== "unlisted"
-                              ? queued[active] || pageStatus === "scheduled"
-                                ? ", then emails"
-                                : " · emailed"
-                              : ""}
-                          </span>
-                        </motion.p>
-                      )}
                     </div>
                   )}
                   {tab === "assist" && (
@@ -1113,8 +1159,7 @@ export function Demo() {
                       <motion.button
                         type="button"
                         onClick={() => setAsked(`${active}:${assist}`)}
-                        whileTap={{ scale: 0.96, y: 2 }}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sky py-2.5 text-sm font-medium text-white shadow-[0_4px_0_var(--sky-deep)]"
+                        className={cn(buttonVariants({ variant: "primary" }), "w-full")}
                       >
                         <Sparkle weight="fill" className="size-4" />
                         ask for suggestions
@@ -1140,36 +1185,43 @@ export function Demo() {
                   )}
                   {tab === "history" &&
                     (editions.length ? (
-                      <ol className="relative space-y-2 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-0.5 before:bg-border">
+                      <ol className="relative ml-1 space-y-5 before:absolute before:bottom-4 before:left-[5px] before:top-2 before:w-px before:bg-border">
                         {editions.map((edition, i) => (
-                          <li
-                            key={edition.label}
-                            className="relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-background"
-                          >
+                          <li key={edition.label} className="group/edition relative pl-6">
                             <span
+                              aria-hidden="true"
                               className={cn(
-                                "size-3 shrink-0 rounded-full border-2 border-white ring-1",
+                                "absolute left-0 top-2 size-3 rounded-full border-2 border-white ring-1",
                                 i === 0 ? "bg-grass-2 ring-grass-2" : "bg-white ring-border",
                               )}
                             />
-                            <span className="flex-1">
-                              <span className="block text-sm">{edition.label}</span>
-                              <span className="block text-xs text-muted-foreground">
-                                {edition.when}
-                              </span>
-                            </span>
-                            {i > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  write(edition.note);
-                                  setMode("page");
-                                }}
-                                className="cursor-pointer rounded-full bg-background px-2.5 py-1 text-xs transition-colors hover:bg-sky-soft"
-                              >
-                                restore to draft
-                              </button>
-                            )}
+                            <div className="flex min-h-8 items-center justify-between gap-2">
+                              <span className="text-sm">{edition.label.split(" · ")[0]}</span>
+                              {i === 0 ? (
+                                <span className="text-xs text-muted-foreground">Live edition</span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="opacity-0 transition-opacity group-hover/edition:opacity-100 group-focus-within/edition:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none"
+                                  onClick={() => {
+                                    write(edition.note);
+                                    setMode("page");
+                                  }}
+                                >
+                                  restore
+                                </Button>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {edition.label.split(" · ")[1]}
+                            </p>
+                            <p
+                              className="mt-1 truncate text-xs text-muted-foreground"
+                              title={edition.when}
+                            >
+                              {edition.when}
+                            </p>
                           </li>
                         ))}
                       </ol>

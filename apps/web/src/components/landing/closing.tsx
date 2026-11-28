@@ -39,7 +39,7 @@ export function Closing() {
           they just don&apos;t know it yet.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button size="lg" variant="outline" asChild>
+          <Button size="lg" variant="secondary" asChild>
             <a href={GITHUB_URL}>
               <GithubLogo weight="fill" />
               star on github

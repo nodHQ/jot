@@ -2,16 +2,14 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { postPath, type PostSummary } from "@jot/contracts";
+import { type PostSummary } from "@jot/contracts";
 import {
   ArrowUpRight,
-  BookmarkSimple,
   Eye,
   Globe,
   Heart,
   MagnifyingGlass,
   NotePencil,
-  PencilSimpleLine,
   Plus,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
@@ -61,7 +59,7 @@ export default function Dashboard() {
 
 // Each filter wears its status pill's dot.
 const filters: { value: Filter; label: string; dot?: string }[] = [
-  { value: "all", label: "all" },
+  { value: "all", label: "everything" },
   { value: "live", label: "live", dot: "bg-grass-2" },
   { value: "drafts", label: "drafts", dot: "bg-[#ffb020]" },
   { value: "unlisted", label: "unlisted", dot: "bg-[#7c4ddb]" },
@@ -91,7 +89,7 @@ function useStats(enabled: boolean) {
   return state;
 }
 
-/** One of the writer's pages: its own critter, title and address, tags, then badges and reads. */
+/** A compact page row with aligned status, reads, and date columns. */
 function PageRow({ post }: { post: PostSummary }) {
   const status = liveStatus(post);
   const look = rowLook(post.id);
@@ -115,42 +113,32 @@ function PageRow({ post }: { post: PostSummary }) {
         <span className="block truncate text-[15px] font-medium tracking-[-0.01em] transition-colors group-hover:text-sky-deep">
           {post.title || "untitled"}
         </span>
-        <span className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <span className="truncate font-mono">
-            {post.isPublished ? postPath(post.author.username, post.slug) : "not published yet"}
+        {(failure || post.scheduledAt) && (
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {failure
+              ? `Schedule failed: ${failure}`
+              : `scheduled ${date(post.scheduledAt!).toLowerCase()}`}
           </span>
-          {post.tags?.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="hidden shrink-0 rounded-full bg-[#eaf6ff] px-2 py-0.5 font-mono text-[11px] text-[#1677c9] lg:inline"
-            >
-              #{tag}
-            </span>
-          ))}
-        </span>
+        )}
       </span>
       <span className="flex items-center gap-2.5">
-        {failure && (
-          <StatusBadge status="failed" title={failure}>
-            schedule failed
-          </StatusBadge>
-        )}
-        {post.scheduledAt && (
-          <StatusBadge status="scheduled">
-            scheduled {date(post.scheduledAt).toLowerCase()}
-          </StatusBadge>
-        )}
-        <StatusBadge status={status} className="hidden sm:inline-flex" />
-        {post.isPublished && (
+        <span className="hidden w-20 shrink-0 sm:block">
+          <StatusBadge status={status} className="w-full justify-center" />
+        </span>
+        {
           <span
-            title="reads"
-            className="hidden w-14 items-center justify-end gap-1 font-mono text-xs text-muted-foreground sm:inline-flex"
+            title={post.isPublished ? "reads" : undefined}
+            aria-hidden={!post.isPublished}
+            className={cn(
+              "hidden w-14 shrink-0 items-center justify-end gap-1 font-mono text-xs text-muted-foreground sm:inline-flex",
+              !post.isPublished && "invisible",
+            )}
           >
             <Eye weight="bold" aria-hidden="true" className="size-3.5 text-[#1677c9]" />
-            {(post.views || 0).toLocaleString()}
+            {post.isPublished ? (post.views || 0).toLocaleString() : "-"}
             <span className="sr-only">reads</span>
           </span>
-        )}
+        }
         <span className="hidden w-24 text-right text-xs text-muted-foreground md:block">
           {date(post.updatedAt).toLowerCase()}
         </span>
@@ -243,13 +231,8 @@ function DashboardContent() {
             : ["pencil", "plane", "page", "cloud"]
         }
         actions={
-          tab === "mine" ? (
-            <Button onClick={createStory}>
-              <Plus weight="bold" />
-              new page
-            </Button>
-          ) : (
-            <Button variant="outline" asChild>
+          tab === "bookmarks" && (
+            <Button variant="secondary" asChild>
               <Link href="/discover">find more to read</Link>
             </Button>
           )
@@ -302,15 +285,21 @@ function DashboardContent() {
           title={tab === "bookmarks" ? "saved pages" : "your pages"}
           action={
             <Toolbar aria-label="Sections" className={raised}>
-              <ToolbarButton asChild active={tab === "mine"}>
+              <ToolbarButton asChild className="group" active={tab === "mine"}>
                 <Link href="/dashboard">
-                  <PencilSimpleLine weight="bold" />
+                  <Critter
+                    kind="pencil"
+                    className="!size-6 transition-transform group-hover:-rotate-6 motion-reduce:transform-none"
+                  />
                   writing
                 </Link>
               </ToolbarButton>
-              <ToolbarButton asChild active={tab === "bookmarks"}>
+              <ToolbarButton asChild className="group" active={tab === "bookmarks"}>
                 <Link href="/dashboard?tab=bookmarks">
-                  <BookmarkSimple weight="bold" />
+                  <Critter
+                    kind="bookmark"
+                    className="!size-6 transition-transform group-hover:-rotate-6 motion-reduce:transform-none"
+                  />
                   bookmarks
                 </Link>
               </ToolbarButton>
@@ -323,12 +312,22 @@ function DashboardContent() {
               {filters.map((item) => (
                 <ToolbarButton
                   key={item.value}
+                  className="group"
                   active={filter === item.value}
                   onClick={() => setFilter(item.value)}
                 >
-                  {item.dot && (
-                    <span aria-hidden="true" className={cn("size-1.5 rounded-full", item.dot)} />
-                  )}
+                  <Critter
+                    kind={
+                      item.value === "all"
+                        ? "book"
+                        : item.value === "live"
+                          ? "plane"
+                          : item.value === "drafts"
+                            ? "pencil"
+                            : "bookmark"
+                    }
+                    className="!size-6 transition-transform group-hover:-rotate-6 motion-reduce:transform-none"
+                  />
                   {item.label}
                   {item.value === "all" && (
                     <span className="font-mono text-[11px] opacity-60">{count}</span>
@@ -391,7 +390,7 @@ function DashboardContent() {
                   critter="cloud"
                   title="no pages match that search."
                   action={
-                    <Button variant="outline" onClick={() => setQuery("")}>
+                    <Button variant="secondary" onClick={() => setQuery("")}>
                       clear search
                     </Button>
                   }
@@ -402,7 +401,7 @@ function DashboardContent() {
                     critter="cup"
                     title="nothing in this filter yet."
                     action={
-                      <Button variant="outline" onClick={() => setFilter("all")}>
+                      <Button variant="secondary" onClick={() => setFilter("all")}>
                         show all pages
                       </Button>
                     }
@@ -414,7 +413,7 @@ function DashboardContent() {
         </div>
         {(hasMore || loadError) && (
           <div className="py-7 text-center">
-            <Button variant="outline" disabled={loading} onClick={loadMore}>
+            <Button variant="secondary" disabled={loading} onClick={loadMore}>
               {loading ? "loading pages…" : loadError ? "try again" : "load more pages"}
             </Button>
           </div>
@@ -432,7 +431,7 @@ function DashboardContent() {
                   write something
                 </Button>
               ) : (
-                <Button variant="outline" asChild>
+                <Button variant="secondary" asChild>
                   <Link href="/discover">browse discover</Link>
                 </Button>
               )

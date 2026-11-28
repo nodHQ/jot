@@ -20,7 +20,7 @@ import { PendingWork } from "@/lib/pending-work";
 import { safeUrl } from "@/lib/utils";
 import { useSession } from "../providers";
 import { editorExtensions } from "./rich-editor";
-function snapshotOf(post: Post): Snapshot {
+function snapshotOf(post: Snapshot): Snapshot {
   return {
     title: post.title,
     subtitle: post.subtitle,
@@ -33,6 +33,9 @@ function snapshotOf(post: Post): Snapshot {
     tags: post.tags || [],
     commentsOff: !!post.commentsOff,
   };
+}
+export function hasPublicationChanges(draft: Snapshot, published?: Snapshot) {
+  return !published || !sameDraftSnapshot(snapshotOf(draft), snapshotOf(published));
 }
 /** A page body, or any part of one, as Markdown in the editor's own schema. */
 export function markdownBody(content: Snapshot["content"]) {
@@ -76,6 +79,8 @@ function useEditorControllerState(initial: Post) {
     [markdownView, setMarkdownView] = useState(false),
     [emailSubscribers, setEmailSubscribers] = useState(false),
     [operationBusy, setBusy] = useState(false),
+    [operation, setOperation] = useState(""),
+    [revisionError, setRevisionError] = useState(""),
     [uploads, setPendingCount] = useState(0),
     [recovery, setRecovery] = useState<RecoverableDraft | null>(null),
     [recoveryWarning, setRecoveryWarning] = useState(""),
@@ -87,6 +92,11 @@ function useEditorControllerState(initial: Post) {
   const recoveryStore = useRef<DraftRecovery | null>(null);
   const pendingWork = useRef<PendingWork | null>(null);
   if (!pendingWork.current) pendingWork.current = new PendingWork(setPendingCount);
+  const publishedSnapshot = useRef(initial.published);
+  const publicationChanged = useMemo(
+    () => hasPublicationChanges(snapshot, post.published),
+    [snapshot, post.published],
+  );
   const currentDraft = useRef(snapshot),
     saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
     mounted = useRef(true),
@@ -286,12 +296,13 @@ function useEditorControllerState(initial: Post) {
       void saveQueue.current?.flush().catch(() => {});
     };
   }, []);
-  async function runSavedOperation(action: () => Promise<void>) {
+  async function runSavedOperation(action: () => Promise<void>, label = "working") {
     if (operationLocked.current || recovery || pendingWork.current!.pending > 0) return;
     // Take the editor's last keystrokes before the lock, which refuses draft changes.
     flushEditor();
     operationLocked.current = true;
     setBusy(true);
+    setOperation(label);
     setError("");
     try {
       await saveDraft();
@@ -300,22 +311,26 @@ function useEditorControllerState(initial: Post) {
       setError(operationError(error));
     } finally {
       operationLocked.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        setOperation("");
+      }
     }
   }
   function updatePublicationMetadata(result: Post) {
     saveQueue.current!.revision = result.revision;
+    publishedSnapshot.current = result.published;
     setPost(result);
     refreshSaveState();
   }
   async function loadPublicationHistory() {
     setRevisionLoading(true);
-    setError("");
+    setRevisionError("");
     try {
       const data = await api<{ revisions: RevisionSummary[] }>(`/posts/${post.id}/revisions`);
       setRevisions(data.revisions);
     } catch (error) {
-      setError(operationError(error));
+      setRevisionError(operationError(error));
     } finally {
       setRevisionLoading(false);
     }
@@ -379,6 +394,7 @@ function useEditorControllerState(initial: Post) {
   }
   function publishDraft() {
     return runSavedOperation(async () => {
+      if (!hasPublicationChanges(currentDraft.current, publishedSnapshot.current)) return;
       const result = await api<Post>(`/posts/${post.id}/publish`, {
         method: "POST",
         body: send({
@@ -387,7 +403,8 @@ function useEditorControllerState(initial: Post) {
         }),
       });
       updatePublicationMetadata(result);
-    });
+      setEmailSubscribers(false);
+    }, "publishing");
   }
   function schedulePublish(at: string) {
     return runSavedOperation(async () => {
@@ -400,13 +417,13 @@ function useEditorControllerState(initial: Post) {
         }),
       });
       updatePublicationMetadata(await getPost(post.id));
-    });
+    }, "scheduling");
   }
   function cancelSchedule() {
     return runSavedOperation(async () => {
       await api(`/posts/${post.id}/schedule`, { method: "DELETE" });
       updatePublicationMetadata(await getPost(post.id));
-    });
+    }, "cancelling schedule");
   }
   function createShareLink() {
     return runSavedOperation(async () => {
@@ -414,14 +431,14 @@ function useEditorControllerState(initial: Post) {
         method: "POST",
       });
       setPost((previous) => ({ ...previous, shareToken: token }));
-    });
+    }, "creating link");
   }
   function revokeShareLink() {
     if (confirm("Turn off the private link? Anyone who has it will lose access."))
       void runSavedOperation(async () => {
         await api(`/posts/${post.id}/share`, { method: "DELETE" });
         setPost((previous) => ({ ...previous, shareToken: undefined }));
-      });
+      }, "revoking link");
   }
   function unpublishPost() {
     if (confirm("Take this story offline? Your draft will stay in your library."))
@@ -432,7 +449,7 @@ function useEditorControllerState(initial: Post) {
             body: send({ revision: saveQueue.current!.revision }),
           }),
         );
-      });
+      }, "unpublishing");
   }
   function restoreRevision(versionId: number) {
     if (
@@ -512,6 +529,9 @@ function useEditorControllerState(initial: Post) {
   return {
     post,
     snapshot,
+    publicationChanged,
+    operation,
+    revisionError,
     saveState,
     panel,
     setPanel,

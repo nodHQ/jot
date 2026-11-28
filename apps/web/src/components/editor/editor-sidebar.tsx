@@ -84,7 +84,7 @@ export function EditorSidebar() {
             requestAnimationFrame(() => document.getElementById(`editor-tab-${next}`)?.focus());
           })
         }
-        className="grid grid-cols-4 gap-1"
+        className="grid grid-cols-4 gap-1 border-b border-border"
       >
         {panelTabs.map((tab) => {
           const on = panel === tab.id;
@@ -100,16 +100,12 @@ export function EditorSidebar() {
               disabled={busy && !on}
               onClick={() => showPanel(tab.id)}
               className={cn(
-                "relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed disabled:opacity-50",
-                on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                "relative flex cursor-pointer flex-col items-center gap-1 border-b-2 py-3 text-xs outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50 disabled:cursor-not-allowed disabled:opacity-50",
+                on
+                  ? "border-sky text-sky-deep"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {on && (
-                <motion.span
-                  layoutId="editor-tab"
-                  className={cn("absolute inset-0 rounded-xl bg-white", chipShadow)}
-                />
-              )}
               <tab.icon
                 weight={on ? "fill" : "bold"}
                 className="relative size-4"
@@ -146,13 +142,19 @@ export function EditorSidebar() {
       <aside
         id="editor-panel"
         aria-label="Page settings"
-        hidden={!panel}
+        aria-hidden={!panel}
+        inert={!panel}
         onKeyDown={(event) => {
           if (event.key === "Escape" && !event.defaultPrevented) close();
         }}
-        className="h-full w-[300px] shrink-0 overflow-y-auto overscroll-contain border-l border-border bg-white px-4 pb-8 pt-4"
+        className={cn(
+          "h-full shrink-0 overflow-hidden bg-white transition-[width,opacity] duration-200 ease-in-out motion-reduce:transition-none",
+          panel ? "w-[300px] opacity-100" : "w-0 opacity-0",
+        )}
       >
-        {body(<AIPanel postId={post.id} text={text} />)}
+        <div className="h-full w-[300px] scrollbar-none overflow-y-auto overscroll-contain border-l border-border px-4 pb-8 pt-4">
+          {body(<AIPanel postId={post.id} text={text} />)}
+        </div>
       </aside>
     );
   // Radix moves focus into the sheet, keeps it there, and closes on Escape or a tap outside.
@@ -172,7 +174,7 @@ export function EditorSidebar() {
             event.preventDefault();
             opener.current?.focus();
           }}
-          className="max-h-[80svh] gap-0 overflow-y-auto overscroll-contain rounded-t-[28px] border-t-0 px-5 pb-8 pt-3 shadow-[0_-24px_60px_-24px_rgba(0,40,100,.45)]"
+          className="max-h-[80svh] gap-0 scrollbar-none overflow-y-auto overscroll-contain rounded-t-[28px] border-t-0 px-5 pb-8 pt-3 shadow-[0_-24px_60px_-24px_rgba(0,40,100,.45)]"
         >
           <SheetTitle className="sr-only">Page settings</SheetTitle>
           <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-10 rounded-full bg-border" />

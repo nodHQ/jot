@@ -1,6 +1,8 @@
 "use client";
+import { postPath } from "@jot/contracts";
+import { LiveLink } from "./live-link";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "../ui/dialog";
 import { useRef, type ComponentProps } from "react";
-import { motion } from "motion/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
   Check,
@@ -19,7 +21,7 @@ import { IconButton } from "../app/toolbar";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { useEditorController, type EditorPanel } from "./editor-controller";
-import { chip, chipShadow, hues } from "./page-look";
+import { chipShadow, hues } from "./page-look";
 
 export const panelTabs = [
   { id: "appearance", label: "look", name: "Look", icon: PaintBrush, color: hues.violet },
@@ -65,7 +67,8 @@ function SaveStatus() {
       <span className="max-sm:sr-only">saved</span>
     </>
   );
-  const pill = cn(chip, "h-7 whitespace-nowrap px-2.5 text-xs max-sm:px-2");
+  const pill =
+    "inline-flex h-8 items-center gap-1.5 whitespace-nowrap px-2 text-xs text-muted-foreground";
   return (
     <span role="status" aria-live="polite" className="flex shrink-0">
       {failed ? (
@@ -112,7 +115,7 @@ function TipButton({
 }
 
 const pill =
-  "absolute inset-0 rounded-full bg-white shadow-[0_1px_0_rgba(0,0,0,.06),0_4px_12px_-4px_rgba(0,0,0,.18)]";
+  "pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-full bg-white transition-transform duration-200 ease-out motion-reduce:transition-none shadow-[0_1px_0_rgba(0,0,0,.06),0_4px_12px_-4px_rgba(0,0,0,.18)]";
 const views = [
   { id: "page", label: "page" },
   { id: "markdown", label: ".md" },
@@ -138,6 +141,7 @@ export function EditorToolbar({
     markdownView,
     showMarkdown,
     post,
+    publicationChanged,
   } = useEditorController();
   const leaving = busy || uploads > 0;
   // The settings button reopens the tab that was last showing.
@@ -183,8 +187,13 @@ export function EditorToolbar({
               document.getElementById(`editor-view-${target.id}`)?.focus(),
             );
           }}
-          className="flex shrink-0 rounded-full bg-background p-1 text-[13px]"
+          className="relative grid shrink-0 grid-cols-2 rounded-full bg-background p-1 text-[13px]"
         >
+          <span
+            aria-hidden="true"
+            className={pill}
+            style={{ transform: view === "markdown" ? "translateX(100%)" : "translateX(0)" }}
+          />
           {views.map((item) => {
             const on = view === item.id;
             return (
@@ -204,14 +213,15 @@ export function EditorToolbar({
                   on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {on && <motion.span layoutId="editor-view" className={pill} />}
                 <span className="relative">{item.label}</span>
               </button>
             );
           })}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-          <SaveStatus />
+          <div className="mr-1 border-r border-border pr-2">
+            <SaveStatus />
+          </div>
           <button
             type="button"
             aria-label="Preview"
@@ -241,9 +251,26 @@ export function EditorToolbar({
           >
             <SlidersHorizontal weight="bold" />
           </TipButton>
+          {post.published && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="secondary">
+                  Share
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogTitle>Share your page</DialogTitle>
+                <DialogDescription>Your published page is ready to share.</DialogDescription>
+                <LiveLink
+                  path={postPath(post.author.username, post.published.slug)}
+                  unlisted={post.published.visibility === "unlisted"}
+                />
+              </DialogContent>
+            </Dialog>
+          )}
           <Button
             size="sm"
-            variant="sky"
+            variant="primary"
             disabled={leaving}
             aria-expanded={panel === "publish"}
             aria-controls="editor-panel"
@@ -252,7 +279,9 @@ export function EditorToolbar({
             className="h-8 max-sm:w-8 max-sm:px-0"
           >
             <PaperPlaneTilt weight="fill" />
-            <span className="max-sm:sr-only">{post.published ? "update" : "publish"}</span>
+            <span className="max-sm:sr-only">
+              {post.published ? (publicationChanged ? "update" : "published") : "publish"}
+            </span>
           </Button>
         </div>
       </header>

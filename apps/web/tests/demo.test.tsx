@@ -13,7 +13,7 @@ test("demo renders the sample note in sans", () => {
   expect(html).toContain("what carried the load");
   expect(html).toContain("how we scaled postgres to a million reads a second");
   expect(html).toContain("live · 2,400 reads");
-  expect(html).toContain(".md export");
+  expect(html).toContain(".md");
   expect(html).not.toContain("/2000");
   expect(markup).toContain('placeholder="type a line and press enter to add it"');
   expect(html).toContain("unlisted · link only");

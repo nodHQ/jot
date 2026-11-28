@@ -62,8 +62,9 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
     [password, setPassword] = useState("");
   return (
     <AuthLayout
+      variant={signup ? "signup" : "login"}
       eyebrow={signup ? "your words, your place" : "a little space to think"}
-      title={signup ? "claim your /@name." : "welcome back."}
+      title={signup ? "create your account." : "welcome back."}
       sub={
         signup
           ? "an empty page, a link of your own. all that's missing is you."
@@ -137,7 +138,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
             name="email"
             autoComplete="email"
             required
-            placeholder="you@example.com"
+            placeholder="harper@gmail.com"
           />
         </Field>
         <div className="grid gap-2">

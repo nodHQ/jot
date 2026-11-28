@@ -4,7 +4,7 @@ import { ArrowDown, Rss } from "@phosphor-icons/react";
 import type { PostSummary } from "@jot/contracts";
 import { getAuthorPage } from "@/lib/account-api";
 import { PostCard } from "@/components/post-card";
-import { EmptyState, NotchedCard, SectionHeader } from "@/components/app";
+import { EmptyState, SectionHeader } from "@/components/app";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/fields";
 
@@ -41,7 +41,7 @@ export function ProfilePosts({
   }
   return (
     <>
-      <NotchedCard className="relative -mt-14 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-5">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="font-mono text-sky-deep">/@{username}</span>
           <span className="text-muted-foreground">
@@ -56,8 +56,8 @@ export function ProfilePosts({
           <Rss weight="bold" className="size-3.5" />
           rss feed
         </a>
-      </NotchedCard>
-      <SectionHeader className="mt-12" title="pages" description="newest first." />
+      </div>
+      <SectionHeader className="mt-8" title="pages" description="newest first." />
       {posts.length > 0 ? (
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {posts.map((post) => (
@@ -77,7 +77,7 @@ export function ProfilePosts({
       </div>
       {(hasMore || error) && (
         <div className="py-8 text-center">
-          <Button variant="outline" disabled={loading} onClick={loadMore}>
+          <Button variant="secondary" disabled={loading} onClick={loadMore}>
             {loading ? "loading pages…" : error ? "try again" : "load more pages"}
             {!loading && !error && <ArrowDown weight="bold" />}
           </Button>

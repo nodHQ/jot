@@ -3,12 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Button } from "../src/components/ui/button";
 import { ErrorMessage, Field, Input } from "../src/components/ui/fields";
 
-test("buttons are pressable pills with distinct sky and ink variants", () => {
-  const ink = renderToStaticMarkup(<Button>go</Button>);
+test("primary actions share a stable blue treatment", () => {
+  const primary = renderToStaticMarkup(<Button>go</Button>);
   const sky = renderToStaticMarkup(<Button variant="sky">go</Button>);
-  expect(ink).toContain("rounded-full");
-  expect(sky).toContain("bg-sky");
-  expect(ink).not.toBe(sky);
+  expect(primary).toContain("rounded-full");
+  expect(primary).toContain("bg-[#0866ff]");
+  expect(primary).toBe(sky);
+  expect(primary).not.toContain("translate-y");
 });
 
 test("asChild renders the child element", () => {

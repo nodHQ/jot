@@ -9,7 +9,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "
 
 test("signup invites the writer to claim their address", () => {
   const html = text(renderToStaticMarkup(<AuthForm signup />));
-  expect(html).toContain("claim your /@name.");
+  expect(html).toContain("create your account.");
   expect(html).toContain("/@username");
 });
 

@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, CalendarBlank, Eye, PaperPlaneTilt, X } from "@phosphor-icons/react";
-import { maxTags, postPath, tagPattern, type Post } from "@jot/contracts";
+import { PaperPlaneTilt, X } from "@phosphor-icons/react";
+import { maxTags, tagPattern, type Post } from "@jot/contracts";
 import { cn, slugify } from "@/lib/utils";
+import { SchedulePicker } from "./schedule-picker";
 import { Button } from "../ui/button";
 import { Critter } from "../world/critters";
 import { PanelLabel, Segmented, Switch, SwitchList } from "./controls";
@@ -16,11 +17,13 @@ export function pageStatus(post: Post): "draft" | "live" | "unlisted" | "schedul
 }
 
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" }).toLowerCase();
+  new Date(iso)
+    .toLocaleString("en", { dateStyle: "medium", timeStyle: "short", hour12: true })
+    .toLowerCase();
 
 /** Why the API would refuse this schedule time, checked before sending: it takes times between
  * 2 minutes and 1 year from now. */
-function scheduleIssue(value: string, now: number) {
+export function scheduleIssue(value: string, now: number) {
   const at = new Date(value).getTime();
   if (!value || Number.isNaN(at)) return "";
   if (at < now + 2 * 60_000) return "pick a time at least 2 minutes from now.";
@@ -41,6 +44,8 @@ const burst = [
 export function PublicationPanel() {
   const {
     busy,
+    operation,
+    publicationChanged,
     uploads,
     post,
     snapshot,
@@ -65,8 +70,13 @@ export function PublicationPanel() {
     // When the schedule time was last checked, so a time that has since come too close is caught.
     [checkedAt, setCheckedAt] = useState(() => Date.now()),
     [copied, setCopied] = useState(false),
+    [copyError, setCopyError] = useState(""),
     [flying, setFlying] = useState(0);
   useEffect(() => setSlugInput(snapshot.slug), [snapshot.slug]);
+  useEffect(() => {
+    setCopied(false);
+    setCopyError("");
+  }, [post.shareToken]);
   // A new publishedAt means a publish just went through: send the critters off.
   const publishedAt = useRef(post.publishedAt);
   useEffect(() => {
@@ -86,7 +96,8 @@ export function PublicationPanel() {
   const lockedSlug = !!(post.reservedSlug || post.published?.slug);
   const hasTitle = !!snapshot.title.trim(),
     hasSlug = !!slugify(slugInput);
-  const canPublish = !disabled && uploads === 0 && hasTitle && hasSlug;
+  const canPublish =
+    !disabled && uploads === 0 && hasTitle && hasSlug && (scheduling || publicationChanged);
   const shareUrl = post.shareToken ? `${location.origin}/share/${post.shareToken}` : "";
   const scheduleError = post.scheduleError;
   const isPublic = snapshot.visibility === "public";
@@ -121,17 +132,24 @@ export function PublicationPanel() {
     ? "add a title to publish"
     : !hasSlug
       ? "add an address to publish"
-      : busy
-        ? "publishing"
+      : busy && (operation === "publishing" || operation === "scheduling")
+        ? `${operation}…`
         : scheduling
           ? scheduleAt
-            ? `schedule for ${when(scheduleAt)}`
-            : "pick a time to schedule"
+            ? "schedule publish"
+            : "choose publish time"
           : post.published
-            ? "publish update"
+            ? publicationChanged
+              ? "publish changes"
+              : "published · up to date"
             : "publish";
   return (
-    <section aria-label="Publication settings" className="relative space-y-5">
+    <section aria-label="Publication settings" className="relative min-w-0 space-y-5">
+      {busy && operation && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {operation}…
+        </p>
+      )}
       {scheduleError && (
         <p
           role="alert"
@@ -140,35 +158,37 @@ export function PublicationPanel() {
           the scheduled publish didn&apos;t go out: {scheduleError}
         </p>
       )}
-      <div>
-        <PanelLabel htmlFor="post-slug">address</PanelLabel>
-        <div
-          className={cn(
-            "flex h-10 items-center rounded-xl bg-white pl-3 shadow-[0_0_0_1px_var(--border),0_2px_0_var(--border)] focus-within:shadow-[0_0_0_2px_var(--sky)]",
-            (disabled || lockedSlug) && "bg-background",
-          )}
-        >
-          <span className="max-w-[45%] shrink-0 truncate font-mono text-xs text-muted-foreground">
-            /@{post.author.username}/
+      {!post.published && (
+        <div>
+          <PanelLabel htmlFor="post-slug">address</PanelLabel>
+          <div
+            className={cn(
+              "flex h-10 items-center rounded-xl bg-white pl-3 shadow-[0_0_0_1px_var(--border),0_2px_0_var(--border)] focus-within:shadow-[0_0_0_2px_var(--sky)]",
+              (disabled || lockedSlug) && "bg-background",
+            )}
+          >
+            <span className="max-w-[45%] shrink-0 truncate font-mono text-xs text-muted-foreground">
+              /@{post.author.username}/
+            </span>
+            <input
+              id="post-slug"
+              value={slugInput}
+              required
+              maxLength={100}
+              disabled={disabled || lockedSlug}
+              aria-describedby="post-slug-hint"
+              onChange={(e) => setSlugInput(e.target.value)}
+              onBlur={() => updateDraft({ slug: slugify(slugInput) })}
+              className="h-full min-w-0 flex-1 bg-transparent pr-3 font-mono text-xs outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
+            />
+          </div>
+          <span id="post-slug-hint" className="mt-1.5 block text-xs text-muted-foreground">
+            {lockedSlug
+              ? "published addresses stay the same."
+              : "lowercase letters, numbers and hyphens."}
           </span>
-          <input
-            id="post-slug"
-            value={slugInput}
-            required
-            maxLength={100}
-            disabled={disabled || lockedSlug}
-            aria-describedby="post-slug-hint"
-            onChange={(e) => setSlugInput(e.target.value)}
-            onBlur={() => updateDraft({ slug: slugify(slugInput) })}
-            className="h-full min-w-0 flex-1 bg-transparent pr-3 font-mono text-xs outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
-          />
         </div>
-        <span id="post-slug-hint" className="mt-1.5 block text-xs text-muted-foreground">
-          {lockedSlug
-            ? "published addresses stay the same."
-            : "lowercase letters, numbers and hyphens."}
-        </span>
-      </div>
+      )}
       <div>
         <Segmented
           id="editor-visibility"
@@ -276,11 +296,11 @@ export function PublicationPanel() {
             </span>
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={disabled}
               onClick={() => void cancelSchedule()}
             >
-              cancel schedule
+              {operation === "cancelling schedule" ? "cancelling…" : "cancel schedule"}
             </Button>
           </div>
         ) : (
@@ -299,36 +319,15 @@ export function PublicationPanel() {
               onChange={setScheduling}
             />
             {scheduling && (
-              <div className="px-3.5 py-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="schedule-at" className="flex items-center gap-1.5 text-sm">
-                    <CalendarBlank weight="bold" aria-hidden="true" className="size-4" />
-                    publish at
-                  </label>
-                  <input
-                    id="schedule-at"
-                    type="datetime-local"
-                    value={scheduleAt}
-                    disabled={disabled}
-                    aria-invalid={!!scheduleProblem || undefined}
-                    aria-describedby={scheduleProblem ? "schedule-at-hint" : undefined}
-                    onChange={(e) => {
-                      setScheduleAt(e.target.value);
-                      setCheckedAt(Date.now());
-                    }}
-                    className="min-w-0 rounded-full bg-background px-3 py-1.5 text-xs outline-none focus-visible:shadow-[0_0_0_2px_var(--sky)] aria-invalid:shadow-[0_0_0_2px_var(--destructive)]"
-                  />
-                </div>
-                {scheduleProblem && (
-                  <p
-                    id="schedule-at-hint"
-                    role="alert"
-                    className="mt-1.5 text-xs leading-5 text-destructive"
-                  >
-                    {scheduleProblem}
-                  </p>
-                )}
-              </div>
+              <SchedulePicker
+                value={scheduleAt}
+                disabled={disabled}
+                error={scheduleProblem}
+                onChange={(value) => {
+                  setScheduleAt(value);
+                  setCheckedAt(Date.now());
+                }}
+              />
             )}
           </>
         )}
@@ -352,12 +351,16 @@ export function PublicationPanel() {
             />
             <button
               type="button"
-              onClick={() =>
-                void navigator.clipboard
-                  .writeText(shareUrl)
-                  .then(() => setCopied(true))
-                  .catch(() => {})
-              }
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(shareUrl);
+                  setCopied(true);
+                  setCopyError("");
+                } catch {
+                  setCopied(false);
+                  setCopyError("Could not copy the link. Select it above and copy it manually.");
+                }
+              }}
               className="shrink-0 cursor-pointer rounded-full bg-background px-2.5 py-1 text-xs outline-none transition-colors hover:bg-sky-soft focus-visible:ring-2 focus-visible:ring-sky"
             >
               {copied ? "copied" : "copy"}
@@ -365,9 +368,19 @@ export function PublicationPanel() {
           </div>
         )}
       </SwitchList>
+      {copyError && (
+        <p role="alert" className="text-xs text-destructive">
+          {copyError}
+        </p>
+      )}
+      {post.published && post.scheduledAt && (
+        <p role="status" className="text-sm text-sky-deep">
+          {status} · update scheduled for {when(post.scheduledAt)}
+        </p>
+      )}
       <div className="relative">
         <Button
-          variant="sky"
+          variant="primary"
           className="w-full"
           disabled={!canPublish || (scheduling && (!scheduleAt || !!scheduleProblem))}
           onClick={go}
@@ -392,43 +405,20 @@ export function PublicationPanel() {
             ))}
         </AnimatePresence>
       </div>
-      {status !== "draft" && (
-        <motion.p
-          key={`${flying}-${status}`}
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className={cn(
-            "flex items-center gap-2 rounded-xl px-3 py-2 font-mono text-xs",
-            status === "scheduled" ? "bg-[#e1ebfb] text-[#1b4f9c]" : "bg-[#dff5e3] text-grass-3",
-          )}
-        >
-          <Eye weight="bold" aria-hidden="true" className="size-3.5 shrink-0" />
-          {post.published ? (
-            <a
-              href={postPath(post.author.username, post.published.slug)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-w-0 items-center gap-1 underline-offset-4 hover:underline"
-            >
-              <span className="truncate">
-                {status} at {postPath(post.author.username, post.published.slug)}
-              </span>
-              <ArrowUpRight weight="bold" aria-hidden="true" className="size-3 shrink-0" />
-            </a>
-          ) : (
-            <span className="truncate">goes live {when(post.scheduledAt!)}</span>
-          )}
-        </motion.p>
+      {!post.published && post.scheduledAt && (
+        <p role="status" className="rounded-xl bg-sky-soft px-3 py-2 text-sm text-sky-deep">
+          Goes live {when(post.scheduledAt)}
+        </p>
       )}
       {post.published && (
         <Button
-          variant="ghost"
-          size="sm"
-          className="w-full text-muted-foreground"
+          variant="secondary"
+          size="default"
+          className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={disabled || uploads > 0}
           onClick={unpublishPost}
         >
-          unpublish
+          {operation === "unpublishing" ? "unpublishing…" : "unpublish"}
         </Button>
       )}
     </section>

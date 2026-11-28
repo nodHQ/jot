@@ -118,7 +118,7 @@ function DiscoverContent() {
               <Link
                 href="/discover"
                 aria-label={`Clear tag ${tag}`}
-                className={cn(chip, "bg-ink text-white hover:bg-ink/85")}
+                className={cn(chip, "bg-primary text-primary-foreground hover:bg-[#125bb8]")}
               >
                 #{tag}
                 <X weight="bold" className="size-3" />
@@ -144,7 +144,7 @@ function DiscoverContent() {
         <ErrorMessage message={error} />
       </div>
       {error && !posts.length && (
-        <Button variant="outline" onClick={loadMore} disabled={loading} className="mt-4">
+        <Button variant="secondary" onClick={loadMore} disabled={loading} className="mt-4">
           try again
         </Button>
       )}
@@ -164,7 +164,7 @@ function DiscoverContent() {
             </div>
             {hasMore && (
               <div className="py-10 text-center">
-                <Button variant="outline" disabled={loading} onClick={loadMore}>
+                <Button variant="secondary" disabled={loading} onClick={loadMore}>
                   {loading ? "loading pages…" : "read a little more"}
                   {!loading && <ArrowDown weight="bold" />}
                 </Button>
@@ -184,11 +184,11 @@ function DiscoverContent() {
               }
               action={
                 query ? (
-                  <Button variant="outline" onClick={() => setQuery("")}>
+                  <Button variant="secondary" onClick={() => setQuery("")}>
                     clear search
                   </Button>
                 ) : (
-                  <Button variant="outline" asChild>
+                  <Button variant="secondary" asChild>
                     <Link href="/discover">see every page</Link>
                   </Button>
                 )

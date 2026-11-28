@@ -377,7 +377,7 @@ export function Article({
                 <img
                   src={cover}
                   alt={snapshot.title ? `Cover for ${snapshot.title}` : "Post cover"}
-                  className="notched max-h-[560px] w-full bg-muted object-cover"
+                  className="notched h-auto w-full"
                   fetchPriority="high"
                   referrerPolicy="no-referrer"
                 />

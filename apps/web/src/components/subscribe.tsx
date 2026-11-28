@@ -9,12 +9,32 @@ import { Ground } from "./app/ground";
 import { Critter } from "./world/critters";
 import { Button } from "./ui/button";
 import { Input, ErrorMessage } from "./ui/fields";
+export function ProfileSubscriptionAction({
+  username,
+  appOrigin = "",
+}: {
+  username: string;
+  appOrigin?: string;
+}) {
+  const { user, loading } = useSession();
+  if (loading) return null;
+  const isOwner = user?.username === username;
+  return (
+    <Button variant="secondary" asChild>
+      <a href={isOwner ? `${appOrigin}/settings` : "#subscribe"}>
+        {isOwner ? "Edit profile" : "get new pages by email"}
+      </a>
+    </Button>
+  );
+}
+
 export function Subscribe({ username, name }: { username: string; name: string }) {
-  const { config, configError } = useSession();
+  const { user, loading, config, configError } = useSession();
   const [email, setEmail] = useState(""),
     [busy, setBusy] = useState(false),
     [done, setDone] = useState(false),
     [error, setError] = useState("");
+  if (loading || user?.username === username) return null;
   return (
     <NotchedCard
       stripe="sky"
@@ -82,7 +102,7 @@ export function Subscribe({ username, name }: { username: string; name: string }
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <Button disabled={busy} type="submit" className="h-11">
+              <Button disabled={busy} type="submit">
                 {busy ? "sending…" : "subscribe"}
                 <ArrowRight weight="bold" />
               </Button>

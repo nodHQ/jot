@@ -54,7 +54,7 @@ export function NewPage() {
               >
                 try again
               </Button>
-              <Button asChild variant="outline">
+              <Button asChild variant="secondary">
                 <Link href="/dashboard">back to your library</Link>
               </Button>
             </div>

@@ -49,14 +49,14 @@ export function PostCard({ post, appOrigin }: { post: PostSummary; appOrigin?: s
               src={cover}
               alt=""
               loading="lazy"
-              className="notched size-20 shrink-0 bg-muted object-cover sm:size-24"
+              className="notched size-20 shrink-0 bg-transparent object-contain sm:size-24"
               referrerPolicy="no-referrer"
             />
           )}
         </div>
         {post.tags?.length > 0 && (
           <div className="relative z-10 mt-4 flex flex-wrap gap-1.5">
-            {post.tags.map((tag) => (
+            {post.tags.slice(0, 3).map((tag) => (
               <Link
                 key={tag}
                 href={appHref(`/discover?tag=${encodeURIComponent(tag)}`, appOrigin)}
@@ -68,7 +68,7 @@ export function PostCard({ post, appOrigin }: { post: PostSummary; appOrigin?: s
           </div>
         )}
         <div className="mt-5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span className="truncate font-mono">{path}</span>
+          <span>Read page</span>
           <span className="flex shrink-0 items-center gap-3">
             <span className="flex items-center gap-1" title="likes">
               <Heart weight="fill" aria-hidden="true" className="size-3.5 text-rose" />

@@ -28,10 +28,10 @@ export function RecoveryNotice() {
                 <Button size="sm" onClick={recoverLocalDraft}>
                   recover local draft
                 </Button>
-                <Button size="sm" variant="outline" onClick={downloadRecovery}>
+                <Button size="sm" variant="secondary" onClick={downloadRecovery}>
                   export local copy
                 </Button>
-                <Button size="sm" variant="ghost" onClick={discardLocalDraft}>
+                <Button size="sm" variant="tertiary" onClick={discardLocalDraft}>
                   discard local copy
                 </Button>
               </div>

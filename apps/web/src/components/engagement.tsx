@@ -203,7 +203,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
             <div className="-ml-2.5 mt-1 flex items-center gap-0.5">
               {canReply && (
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   size="sm"
                   className="text-muted-foreground"
                   aria-expanded={replyTo === comment.id}
@@ -218,7 +218,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
               )}
               {canBlock && (
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   size="sm"
                   className="text-muted-foreground"
                   aria-label={`Block ${displayName(comment.author)}`}
@@ -235,7 +235,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
               )}
               {canDelete && (
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   size="icon"
                   className="size-8 text-muted-foreground hover:text-destructive"
                   aria-label="Delete comment"
@@ -262,7 +262,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
           {user ? (
             <>
               <Button
-                variant="ghost"
+                variant="tertiary"
                 disabled={busy || loading}
                 onClick={() => toggle("like")}
                 aria-pressed={data.liked}
@@ -297,7 +297,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
                 </AnimatePresence>
               </Button>
               <Button
-                variant="ghost"
+                variant="tertiary"
                 disabled={busy || loading}
                 onClick={() => toggle("bookmark")}
                 aria-pressed={data.bookmarked}
@@ -315,7 +315,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
               {data.likes} {data.likes === 1 ? "like" : "likes"}
             </span>
           )}
-          <Button variant="ghost" asChild>
+          <Button variant="tertiary" asChild>
             <a href="#comments">
               <ChatCircle weight="bold" />
               {count} {count === 1 ? "comment" : "comments"}
@@ -323,7 +323,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
           </Button>
         </div>
         {!user && (
-          <Button size="sm" asChild className="mr-1">
+          <Button variant="secondary" size="sm" asChild className="mr-1">
             <Link href={join}>{appPostUrl ? "join in on jot" : "log in to join in"}</Link>
           </Button>
         )}
@@ -424,7 +424,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
                         placeholder={`reply to ${displayName(comment.author)}…`}
                       />
                       <div className="flex justify-end gap-2">
-                        <Button type="button" variant="ghost" onClick={() => setReplyTo(null)}>
+                        <Button type="button" variant="tertiary" onClick={() => setReplyTo(null)}>
                           cancel
                         </Button>
                         <Button disabled={busy || loading || !reply.trim()}>post reply</Button>
@@ -461,7 +461,7 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
           </DialogHeader>
           <ErrorMessage message={blockError} />
           <DialogFooter>
-            <Button variant="outline" disabled={blockBusy} onClick={() => setBlocking(null)}>
+            <Button variant="secondary" disabled={blockBusy} onClick={() => setBlocking(null)}>
               cancel
             </Button>
             <Button

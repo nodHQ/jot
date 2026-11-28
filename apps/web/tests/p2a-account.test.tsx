@@ -206,14 +206,15 @@ test("signup shows the password rules as they are met", async () => {
     expect(renderToStaticMarkup(<AuthForm signup />)).toContain(`href="${href}"`);
 });
 
-test("auth pages paint the pixel sky with Harper's address and no italic serif", async () => {
+test("auth pages use distinct product illustrations and preserve account links", async () => {
   const { AuthForm } = await import("../src/components/auth-form");
   const html = renderToStaticMarkup(<AuthForm />);
+  expect(html).toContain("Back to your ideas.");
   expect(html).toContain('shape-rendering="crispEdges"');
-  expect(html).toContain("/@harper/first-page");
-  expect(html).not.toContain("/@you");
-  expect(html).not.toContain("<em");
-  expect(html).not.toContain("font-serif");
+  const signup = renderToStaticMarkup(<AuthForm signup />);
+  expect(signup).toContain("Your first page.");
+  expect(signup).toContain('placeholder="harper@gmail.com"');
+  expect(signup).not.toContain("Back to your ideas.");
   expect(html).toContain('href="/auth/forgot"');
   expect(html).toContain('href="/signup"');
 });
@@ -454,3 +455,38 @@ test("subscribers, blocked readers and the custom domain offer a retry when load
     root = null;
   }
 });
+
+for (const viewer of ["owner", "reader", "guest"] as const) {
+  test(`public profile subscription controls for ${viewer}`, async () => {
+    respond((_method, url) => {
+      if (url.endsWith("/me"))
+        return viewer === "guest"
+          ? Response.json({ error: "Unauthorized" }, { status: 401 })
+          : Response.json(
+              viewer === "owner" ? harper : { ...harper, id: "other", username: "reader" },
+            );
+      return Response.json({ emailEnabled: true, aiEnabled: false, domainTarget: "" });
+    });
+    const { Providers } = await import("../src/components/providers");
+    const { Subscribe, ProfileSubscriptionAction } = await import("../src/components/subscribe");
+    const container = await mount(
+      <Providers>
+        <ProfileSubscriptionAction username="harper" appOrigin="https://jot.example" />
+        <Subscribe username="harper" name="Harper" />
+      </Providers>,
+    );
+    await settle();
+    if (viewer === "owner") {
+      expect(container.querySelector("a")?.getAttribute("href")).toBe(
+        "https://jot.example/settings",
+      );
+      expect(container.textContent).toContain("Edit profile");
+      expect(container.querySelector('input[type="email"]')).toBeNull();
+      expect(container.textContent).not.toContain("get new pages by email");
+    } else {
+      expect(container.querySelector('a[href="#subscribe"]')).not.toBeNull();
+      expect(container.querySelector('input[type="email"]')).not.toBeNull();
+      expect(container.textContent).not.toContain("Edit profile");
+    }
+  });
+}

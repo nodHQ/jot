@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, Plus, X, CaretUp } from "@phosphor-icons/react";
 import type { Post, PostSummary } from "@jot/contracts";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
@@ -12,6 +12,12 @@ import { useSession } from "../providers";
 import { JotMark } from "../brand/logo";
 import { Avatar } from "../post-parts";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "../ui/dropdown-menu";
 import { Skeleton } from "../ui/skeleton";
 import { Critter } from "../world/critters";
 import {
@@ -260,7 +266,7 @@ export function PagesPane({
           {error}
         </p>
       )}
-      <ul className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1 py-0.5">
+      <ul className="-mx-1 min-h-0 flex-1 space-y-0.5 scrollbar-none overflow-y-auto px-1 py-0.5">
         {!posts && !failed
           ? Array.from({ length: 3 }, (_, i) => (
               <li key={i} className="flex items-center gap-3 p-2">
@@ -337,15 +343,32 @@ export function PagesPane({
         </p>
       )}
       {user && (
-        <div className={cn(chip, "mt-2 shrink-0 p-1.5 pr-3 text-xs")}>
-          <Avatar user={user} size="small" />
-          <span className="min-w-0 truncate font-medium">{user.username}</span>
-          {posts && (
-            <span className="ml-auto shrink-0 text-muted-foreground">
-              {posts.length} {posts.length === 1 ? "page" : "pages"}
-            </span>
-          )}
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            disabled={locked}
+            className={cn(
+              chip,
+              "mt-2 shrink-0 cursor-pointer p-1.5 pr-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-sky disabled:opacity-50",
+            )}
+          >
+            <Avatar user={user} size="small" />
+            <span className="min-w-0 flex-1 truncate text-left font-medium">{user.username}</span>
+            <CaretUp aria-hidden="true" className="size-4 text-muted-foreground" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-56">
+            {[
+              { label: "Dashboard", path: "/dashboard" },
+              { label: "Your public page", path: `/@${encodeURIComponent(user.username)}` },
+              { label: "Account settings", path: "/settings" },
+            ].map((item) => (
+              <DropdownMenuItem key={item.path} asChild>
+                <Link href={item.path} onClick={(event) => go(event, item.path)}>
+                  {item.label}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
     </nav>
   );
@@ -370,10 +393,16 @@ export function PagesColumn({
     return (
       <aside
         id="editor-pages"
-        hidden={!open}
-        className="h-full w-[248px] shrink-0 border-r border-border bg-background/50"
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "h-full shrink-0 overflow-hidden bg-background/50 transition-[width,opacity] duration-200 ease-in-out motion-reduce:transition-none",
+          open ? "w-[248px] opacity-100" : "w-0 opacity-0",
+        )}
       >
-        <PagesPane {...props} />
+        <div className="h-full w-[248px] border-r border-border">
+          <PagesPane {...props} />
+        </div>
       </aside>
     );
   return (

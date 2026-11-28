@@ -156,7 +156,7 @@ export function DraftCanvas({
             <img
               src={cover}
               alt="Story cover"
-              className="max-h-[420px] w-full rounded-xl bg-muted object-cover"
+              className="h-auto w-full rounded-xl"
               referrerPolicy="no-referrer"
             />
             <div className="absolute right-3 top-3 flex gap-2 font-sans opacity-0 transition-opacity group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100">

@@ -11,6 +11,10 @@ for (const [name, value] of Object.entries({
   navigator: window.navigator,
   DOMParser: window.DOMParser,
   Node: window.Node,
+  Event: window.Event,
+  CustomEvent: window.CustomEvent,
+  HTMLInputElement: window.HTMLInputElement,
+  NodeFilter: window.NodeFilter,
   HTMLElement: window.HTMLElement,
   MutationObserver: window.MutationObserver,
   getComputedStyle: window.getComputedStyle.bind(window),
@@ -27,7 +31,8 @@ const { RichEditor } = await import("../src/components/editor/rich-editor");
 const { EditorProvider, useEditorController } =
   await import("../src/components/editor/editor-controller");
 const { EditorSidebar } = await import("../src/components/editor/editor-sidebar");
-const { PublicationPanel } = await import("../src/components/editor/publication-panel");
+const { PublicationPanel, scheduleIssue } =
+  await import("../src/components/editor/publication-panel");
 const { AIPanel } = await import("../src/components/editor/ai-panel");
 const { editorLowlight } = await import("../src/components/editor/code-highlight");
 const { Providers } = await import("../src/components/providers");
@@ -328,9 +333,11 @@ describe("page settings panel", () => {
     }) as typeof fetch;
     const container = await mountController(post, <EditorSidebar />);
     const aside = container.querySelector("#editor-panel")!;
-    expect(aside.hasAttribute("hidden")).toBe(true);
+    expect(aside.getAttribute("aria-hidden")).toBe("true");
+    expect(aside.hasAttribute("inert")).toBe(true);
     await act(async () => latest.showPanel("appearance"));
-    expect(aside.hasAttribute("hidden")).toBe(false);
+    expect(aside.getAttribute("aria-hidden")).toBe("false");
+    expect(aside.hasAttribute("inert")).toBe(false);
     const tablist = container.querySelector('[role="tablist"]')!;
     const selected = () =>
       container.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
@@ -346,7 +353,8 @@ describe("page settings panel", () => {
     expect(container.textContent).toContain("publish once and every edition is kept here.");
     await act(async () => handler(aside, "onKeyDown")!({ key: "Escape", defaultPrevented: false }));
     expect(latest.panel).toBeNull();
-    expect(aside.hasAttribute("hidden")).toBe(true);
+    expect(aside.getAttribute("aria-hidden")).toBe("true");
+    expect(aside.hasAttribute("inert")).toBe(true);
   });
 
   test("look controls are radio groups that follow the arrow keys", async () => {
@@ -379,16 +387,50 @@ describe("page settings panel", () => {
     const container = await mountController(post, <PublicationPanel />);
     const publish = () =>
       [...container.querySelectorAll("button:not([role])")].find((el) =>
-        el.textContent?.match(/^(publish|schedule for|pick a time)/),
+        el.textContent?.match(/^(publish|schedule publish|choose publish time)/),
       ) as unknown as HTMLButtonElement;
     expect(publish().textContent).toBe("publish");
     await act(async () => button(container, "schedule it").click());
-    expect(publish().textContent).toBe("pick a time to schedule");
+    expect(publish().textContent).toBe("choose publish time");
     expect(publish().disabled).toBe(true);
     const at = container.querySelector("#schedule-at")!;
     const nextWeek = localInput(Date.now() + 7 * 86_400_000);
-    await act(async () => handler(at, "onChange")!({ target: { value: nextWeek } }));
-    expect(publish().textContent).toMatch(/^schedule for /);
+    await act(async () => (at as HTMLButtonElement).click());
+    const date = new Date(nextWeek);
+    let dialog = document.querySelector('[role="dialog"]')!;
+    const dayLabel = date.toLocaleDateString("en", { dateStyle: "full" });
+    if (!dialog.querySelector(`[aria-label="${dayLabel}"]`)) {
+      await act(async () =>
+        (dialog.querySelector('[aria-label="Next month"]') as HTMLButtonElement).click(),
+      );
+    }
+    await act(async () =>
+      (dialog.querySelector(`[aria-label="${dayLabel}"]`) as HTMLButtonElement).click(),
+    );
+    for (const [label, value] of [
+      ["Publish hour", date.getHours() % 12 || 12],
+      ["Publish minute", date.getMinutes()],
+    ] as const) {
+      await act(async () => {
+        const select = document.querySelector(`[aria-label="${label}"]`) as HTMLSelectElement;
+        select.value = String(value).padStart(2, "0");
+        select.dispatchEvent(
+          new window.Event(label === "Publish minute" ? "input" : "change", {
+            bubbles: true,
+          }) as never,
+        );
+      });
+    }
+    await act(async () => {
+      const period = document.querySelector(
+        'select[aria-label="Publish period"]',
+      ) as HTMLSelectElement;
+      period.value = date.getHours() >= 12 ? "PM" : "AM";
+      period.dispatchEvent(new window.Event("change", { bubbles: true }) as never);
+    });
+    await act(async () => button(dialog, "Use this time").click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(publish().textContent).toBe("schedule publish");
     await act(async () => publish().click());
     await wait(0);
     const schedule = calls.find((call) => call.url.endsWith("/schedule"))!;
@@ -398,37 +440,25 @@ describe("page settings panel", () => {
     expect(publish().textContent).toBe("publish");
   });
 
-  test("a schedule under 2 minutes or over a year away is caught before it is sent", async () => {
-    const calls: string[] = [];
-    globalThis.fetch = (async (url) => {
-      calls.push(String(url));
-      return Response.json(post);
-    }) as typeof fetch;
+  test("schedule bounds reject times too soon and over a year away", () => {
+    const now = Date.now();
+    expect(scheduleIssue(localInput(now + 60_000), now)).toBe(
+      "pick a time at least 2 minutes from now.",
+    );
+    expect(scheduleIssue(localInput(now + 400 * 86_400_000), now)).toBe(
+      "pick a time within a year from now.",
+    );
+    expect(scheduleIssue(localInput(now + 86_400_000), now)).toBe("");
+  });
+  test("the picker can be cancelled without changing the schedule", async () => {
     const container = await mountController(post, <PublicationPanel />);
     await act(async () => button(container, "schedule it").click());
-    const at = container.querySelector("#schedule-at")!;
-    const publish = () =>
-      [...container.querySelectorAll("button:not([role])")].find((el) =>
-        el.textContent?.match(/^(schedule for|pick a time)/),
-      ) as unknown as HTMLButtonElement;
-    const hint = () => container.querySelector("#schedule-at-hint");
-    for (const [value, message] of [
-      [localInput(Date.now() + 60_000), "pick a time at least 2 minutes from now."],
-      [localInput(Date.now() + 400 * 86_400_000), "pick a time within a year from now."],
-    ]) {
-      await act(async () => handler(at, "onChange")!({ target: { value } }));
-      expect(hint()?.textContent).toBe(message);
-      expect(hint()?.getAttribute("role")).toBe("alert");
-      expect(at.getAttribute("aria-invalid")).toBe("true");
-      expect(publish().disabled).toBe(true);
-      await act(async () => handler(publish(), "onClick")!({}));
-    }
-    expect(calls.filter((url) => url.endsWith("/schedule"))).toEqual([]);
-    await act(async () =>
-      handler(at, "onChange")!({ target: { value: localInput(Date.now() + 86_400_000) } }),
-    );
-    expect(hint()).toBeNull();
-    expect(at.hasAttribute("aria-invalid")).toBe(false);
-    expect(publish().disabled).toBe(false);
+    await act(async () => (container.querySelector("#schedule-at") as HTMLButtonElement).click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+    expect(dialog.querySelector('[aria-label="Publish hour"]')).not.toBeNull();
+    await act(async () => button(dialog, "Cancel").click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(container.querySelector("#schedule-at")?.textContent).toContain("Choose date and time");
   });
 });

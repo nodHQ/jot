@@ -136,7 +136,7 @@ const summary = (over: Partial<PostSummary>): PostSummary => ({
   ...over,
 });
 
-test("the dashboard lists pages with status badges, tags and working filters", async () => {
+test("the dashboard lists pages with status badges and working filters without address or tag clutter", async () => {
   const posts = [
     summary({
       id: "1",
@@ -172,7 +172,7 @@ test("the dashboard lists pages with status badges, tags and working filters", a
   expect(greetings("harper", new Date())).toContain(container.querySelector("h1")!.textContent!);
   expect(tabTitles).toContain(document.title);
   const content = container.textContent!;
-  expect(content).toContain("#habits");
+  expect(content).not.toContain("#habits");
   expect(content).toContain("scheduled nov 20, 2026");
   expect(content).toContain("1,200");
   for (const label of ["live", "unlisted", "draft"])

@@ -24,6 +24,7 @@ import { aiChatLimits, type AIChatRequest, type AIChatResult, type Snapshot } fr
 import { api, ApiError, send } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
 import { writingRequestLimit } from "@/lib/writing-request";
+import { buttonVariants } from "../ui/button";
 import { cn, slugify } from "@/lib/utils";
 import type { Job } from "./ai-panel";
 import { useEditorController } from "./editor-controller";
@@ -114,7 +115,7 @@ const quietButton = cn(
   smallButton,
   "text-muted-foreground hover:bg-sky-soft hover:text-foreground",
 );
-const darkButton = cn(smallButton, "bg-ink text-white hover:bg-ink/85");
+const primaryAction = cn(buttonVariants({ variant: "primary", size: "sm" }), smallButton);
 const roundIcon = cn(
   "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white outline-none transition-colors hover:bg-sky-soft focus-visible:ring-3 focus-visible:ring-sky/50",
   chipShadow,
@@ -522,7 +523,7 @@ export function PromptDock({
     <div
       hidden={hidden}
       style={inset ? { bottom: inset } : undefined}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-6 sm:pb-5"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-white px-3 pb-3 pt-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-gradient-to-t before:from-white before:to-transparent sm:px-6 sm:pb-5"
     >
       <div className={cn("pointer-events-auto mx-auto w-full", className)}>
         {turns.length > 0 && (
@@ -648,7 +649,7 @@ export function PromptDock({
                   setContextOpen(false);
                   box.current?.focus();
                 }}
-                className={cn(darkButton, "ml-auto")}
+                className={cn(primaryAction, "ml-auto")}
               >
                 done
               </button>
@@ -830,7 +831,10 @@ export function PromptDock({
               type="submit"
               aria-label={chat ? "Ask jot ai" : "Add to page"}
               disabled={!draft.trim()}
-              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white outline-none transition-[opacity,transform] focus-visible:ring-3 focus-visible:ring-sky/50 active:scale-90 disabled:cursor-default disabled:opacity-35 motion-reduce:active:scale-100"
+              className={cn(
+                buttonVariants({ variant: "primary", size: "icon" }),
+                "size-8 disabled:cursor-default",
+              )}
             >
               {chat ? (
                 <Sparkle weight="fill" aria-hidden="true" className="size-4" />
@@ -991,7 +995,7 @@ function Proposal({
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {turn.proposal === "open" && (
           <>
-            <button type="button" onClick={() => onApply()} className={darkButton}>
+            <button type="button" onClick={() => onApply()} className={primaryAction}>
               apply
             </button>
             <button type="button" onClick={onDiscard} className={quietButton}>
@@ -1008,12 +1012,19 @@ function Proposal({
             {/* A selection's edit covers only that part, so it never replaces the page. */}
             {stale.includes("body")
               ? turn.request.scope === "page" && (
-                  <button type="button" onClick={() => onApply(true)} className={darkButton}>
+                  <button
+                    type="button"
+                    onClick={() => onApply(true)}
+                    className={cn(
+                      buttonVariants({ variant: "secondary", size: "sm" }),
+                      smallButton,
+                    )}
+                  >
                     replace the whole page
                   </button>
                 )
               : fresh.length > 0 && (
-                  <button type="button" onClick={() => onApply()} className={darkButton}>
+                  <button type="button" onClick={() => onApply()} className={primaryAction}>
                     apply the {fresh.join(" and ")}
                   </button>
                 )}

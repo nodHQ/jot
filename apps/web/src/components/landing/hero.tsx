@@ -39,10 +39,10 @@ export function Hero() {
           blog to set up first.
         </motion.p>
         <motion.div {...rise(0.24)} className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button size="landing" variant="cloud" asChild>
+          <Button size="landing" variant="primary" asChild>
             <Link href={start}>start writing</Link>
           </Button>
-          <Button size="landing" variant="outline" asChild>
+          <Button size="landing" variant="secondary" asChild>
             <Link href="/discover">browse pages</Link>
           </Button>
         </motion.div>

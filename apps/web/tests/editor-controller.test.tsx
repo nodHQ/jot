@@ -64,7 +64,7 @@ function Probe() {
     </>
   );
 }
-async function mount() {
+async function mount(initial = post) {
   const container = document.createElement("div");
   document.body.replaceChildren(container);
   root = createRoot(container);
@@ -79,7 +79,7 @@ async function mount() {
   await act(async () =>
     root!.render(
       <AppRouterContext.Provider value={router}>
-        <EditorProvider initial={post}>
+        <EditorProvider initial={initial}>
           <Probe />
         </EditorProvider>
       </AppRouterContext.Provider>,
@@ -176,4 +176,70 @@ describe("editor controller integration", () => {
     ];
     expect(views.map((tab) => tab.textContent)).toEqual(["page", ".md"]);
   });
+});
+
+test("publication compares the live edition, blocks repeat sends, and resets newsletter intent", async () => {
+  let server = { ...post, published: { ...post } };
+  const calls: string[] = [];
+  globalThis.fetch = (async (url, options) => {
+    calls.push(String(url));
+    const body = JSON.parse(String(options?.body));
+    if (options?.method === "PUT") server = { ...server, ...body, revision: server.revision + 1 };
+    else server = { ...server, published: { ...server }, revision: server.revision + 1 };
+    return Response.json(server);
+  }) as typeof fetch;
+  await mount(server);
+  expect(latest.publicationChanged).toBe(false);
+  await act(async () => {
+    await latest.publishDraft();
+  });
+  expect(calls).toEqual([]);
+  await act(async () => {
+    latest.updateDraft({ title: "Changed" });
+    latest.setEmailSubscribers(true);
+  });
+  expect(latest.publicationChanged).toBe(true);
+  await act(async () => {
+    await latest.saveDraft();
+  });
+  expect(latest.saveState.dirty).toBe(false);
+  expect(latest.publicationChanged).toBe(true);
+  await act(async () => {
+    await latest.publishDraft();
+  });
+  expect(latest.publicationChanged).toBe(false);
+  expect(latest.emailSubscribers).toBe(false);
+  const count = calls.length;
+  await act(async () => {
+    await latest.publishDraft();
+  });
+  expect(calls.length).toBe(count);
+  await act(async () => {
+    latest.updateDraft({ commentsOff: true });
+  });
+  expect(latest.publicationChanged).toBe(true);
+  await act(async () => {
+    latest.updateDraft({ commentsOff: false });
+  });
+  expect(latest.publicationChanged).toBe(false);
+});
+
+test("failed history is an error with retry, not an empty edition list", async () => {
+  let fail = true;
+  globalThis.fetch = (async () =>
+    fail
+      ? Response.json({ error: "History unavailable" }, { status: 500 })
+      : Response.json({ revisions: [] })) as unknown as typeof fetch;
+  const container = await mount();
+  await act(async () => {
+    await latest.loadPublicationHistory();
+  });
+  expect(container.textContent).toContain("retry history");
+  expect(container.textContent).not.toContain("publish once and every edition");
+  fail = false;
+  await act(async () => {
+    await latest.loadPublicationHistory();
+  });
+  expect(latest.revisionError).toBe("");
+  expect(container.textContent).toContain("publish once and every edition");
 });

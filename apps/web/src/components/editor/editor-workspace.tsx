@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import type { Post } from "@jot/contracts";
-import { Copy, DownloadSimple } from "@phosphor-icons/react";
+import { ClipboardText, Check, DownloadSimple } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
   EditorProvider,
@@ -18,7 +18,8 @@ import { EditorSidebar } from "./editor-sidebar";
 import { PagesColumn } from "./pages-pane";
 import { pageStatus } from "./publication-panel";
 import { PromptDock } from "./prompt-box";
-import { chip, hues, keepChoice, pageLine, readChoice, useWide } from "./page-look";
+import { Button } from "../ui/button";
+import { keepChoice, pageLine, readChoice, useWide } from "./page-look";
 
 export function EditorWorkspace({ initial }: { initial: Post }) {
   return (
@@ -116,7 +117,7 @@ function Workspace() {
             id="editor-view"
             ref={scroller}
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-y-auto bg-white",
+              "flex min-h-0 flex-1 flex-col scrollbar-none overflow-y-auto bg-white",
               dotted,
               !preview && "px-5 pb-56 pt-10 sm:px-8 sm:pt-16",
             )}
@@ -151,45 +152,43 @@ function MarkdownView({ className }: { className: string }) {
     const timer = setTimeout(() => setCopied(""), 1600);
     return () => clearTimeout(timer);
   }, [copied]);
-  const action = cn(
-    chip,
-    "h-7 cursor-pointer px-2.5 text-xs outline-none transition-colors hover:bg-sky-soft focus-visible:ring-3 focus-visible:ring-sky/50",
-  );
   return (
     <figure className={className}>
-      <figcaption className="flex items-center gap-2 pb-4">
+      <figcaption className="flex flex-wrap items-center gap-2 pb-5">
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
           {markdownFileName(snapshot)}
         </span>
-        <button
+        <Button
           type="button"
-          className={action}
-          onClick={() =>
-            void navigator.clipboard
-              ?.writeText(markdown)
-              .then(() => setCopied("copied"))
-              .catch(() => setCopied("failed"))
-          }
+          variant="primary"
+          size="sm"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(markdown);
+              setCopied("copied");
+            } catch {
+              setCopied("failed");
+            }
+          }}
         >
-          <Copy weight="bold" aria-hidden="true" className="size-3.5" style={{ color: hues.sky }} />
+          {copied === "copied" ? <Check /> : <ClipboardText />}
           <span role="status">
-            {copied === "copied" ? "copied" : copied === "failed" ? "couldn't copy" : "copy"}
+            {copied === "copied"
+              ? "Copied"
+              : copied === "failed"
+                ? "Couldn't copy"
+                : "Copy Markdown"}
           </span>
-        </button>
-        <button type="button" className={action} onClick={downloadMarkdown}>
-          <DownloadSimple
-            weight="bold"
-            aria-hidden="true"
-            className="size-3.5"
-            style={{ color: hues.grass }}
-          />
-          download
-        </button>
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={downloadMarkdown}>
+          <DownloadSimple />
+          Download
+        </Button>
       </figcaption>
       <pre
         aria-label="Markdown"
         tabIndex={0}
-        className="-mx-2 overflow-x-auto whitespace-pre-wrap break-words rounded-lg px-2 font-mono text-[13px] leading-relaxed outline-none focus-visible:shadow-[0_0_0_2px_var(--sky)]"
+        className="-mx-2 scrollbar-none overflow-x-auto whitespace-pre-wrap break-words rounded-lg px-2 font-mono text-[13px] leading-relaxed outline-none focus-visible:shadow-[0_0_0_2px_var(--sky)]"
       >
         {markdown}
       </pre>

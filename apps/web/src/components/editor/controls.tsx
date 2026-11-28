@@ -67,15 +67,26 @@ export function Segmented<T extends string>({
     <div>
       <PanelLabel>{label}</PanelLabel>
       <div
+        id={id}
         role="radiogroup"
         aria-label={label}
         aria-disabled={disabled || undefined}
         onKeyDown={(event) => !disabled && arrowSelect(event, options, value, onChange)}
         className={cn(
-          "grid bg-background p-1",
+          "relative grid bg-background p-1",
           stacked ? "gap-0.5 rounded-2xl" : "auto-cols-fr grid-flow-col rounded-full",
         )}
       >
+        {!stacked && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none"
+            style={{
+              width: `calc((100% - 0.5rem) / ${options.length})`,
+              transform: `translateX(${options.indexOf(value) * 100}%)`,
+            }}
+          />
+        )}
         {options.map((option) => {
           const on = value === option;
           return (
@@ -94,7 +105,7 @@ export function Segmented<T extends string>({
                 focus,
               )}
             >
-              {on && <motion.span layoutId={id} className={pill} />}
+              {on && stacked && <span className={pill} />}
               <span className={cn("relative", stacked && "px-1.5")}>
                 {labels?.[option] ?? option}
               </span>

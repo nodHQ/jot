@@ -101,7 +101,7 @@ export function FlewOff({
               <Button size="lg" variant={action ? "outline" : "default"} asChild>
                 <Link href="/">home</Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" variant="secondary" asChild>
                 <Link href="/discover">discover pages</Link>
               </Button>
             </div>

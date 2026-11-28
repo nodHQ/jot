@@ -24,19 +24,9 @@ const band = {
   }),
 };
 
-// Where the cast stands, right of the title: the first hops on the hills, the rest float in the
-// sky at different heights and tempos, like the critters along the top of the landing demo.
-// Wider screens get more of the crew, so floaters never drift behind a long title.
-const perches = [
-  "bottom-[24%] right-[6%] size-10 animate-[hop_2.6s_ease-in-out_infinite] sm:block md:size-12",
-  "top-[14%] right-[14%] size-8 -rotate-12 animate-[hop_3.6s_ease-in-out_-1.2s_infinite] lg:block lg:size-9",
-  "bottom-[48%] right-[21%] size-7 rotate-6 animate-[hop_3.1s_ease-in-out_-0.6s_infinite] xl:block",
-  "top-[10%] right-[27%] size-6 -rotate-6 animate-[hop_4.2s_ease-in-out_-2.2s_infinite] xl:block",
-];
-
 /**
  * The painted pixel sky band at the top of an app page, with white title text.
- * Content placed right after it can pull up over the hills with a negative top margin.
+ * Decorations occupy their own row above actions to keep controls unobstructed.
  * `<SceneHeader title="discover." cast={["plane", "cloud", "letter"]} actions={<Button />} />`
  */
 export function SceneHeader({
@@ -57,19 +47,11 @@ export function SceneHeader({
   actions?: ReactNode;
   className?: string;
 }) {
-  const crew = (cast ?? (critter ? [critter] : [])).slice(0, perches.length);
+  const crew = (cast ?? (critter ? [critter] : [])).slice(0, 4);
   return (
     <header className={cn("relative isolate overflow-hidden text-white", className)}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <PixelArt {...band} fit="cover" soft />
-        {crew.map((kind, i) => (
-          <Critter
-            key={`${kind}-${i}`}
-            kind={kind}
-            blinkDelay={-i * 1.3}
-            className={cn("absolute hidden motion-reduce:animate-none", perches[i])}
-          />
-        ))}
       </div>
       <div
         className={cn(
@@ -83,7 +65,18 @@ export function SceneHeader({
           </h1>
           {subtitle && <p className="on-sky mt-2.5 max-w-xl font-medium text-white">{subtitle}</p>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+        <div className="flex shrink-0 flex-col items-end gap-6">
+          <div aria-hidden="true" className="pointer-events-none flex h-12 items-center gap-5">
+            {crew.map((kind, i) => (
+              <Critter
+                key={`${kind}-${i}`}
+                kind={kind}
+                className="size-8 animate-[hop_3s_ease-in-out_infinite] motion-reduce:animate-none"
+              />
+            ))}
+          </div>
+          {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+        </div>
       </div>
     </header>
   );

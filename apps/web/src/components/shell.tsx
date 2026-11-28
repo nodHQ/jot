@@ -1,17 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  BookmarkSimple,
-  Compass,
-  DotsThree,
-  GearSix,
-  List,
-  PencilSimpleLine,
-  Plus,
-  SignOut,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { DotsThree, GearSix, List, Plus, SignOut, UserCircle } from "@phosphor-icons/react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "./providers";
 import { Brand } from "./brand/logo";
@@ -75,10 +65,10 @@ export function Header({
           {!loading &&
             (user ? (
               <>
-                <Button variant="outline" size="sm" asChild className="h-9">
+                <Button variant="secondary" size="sm" asChild>
                   <Link href={app("/dashboard")}>dashboard</Link>
                 </Button>
-                <Button variant="cloud" size="sm" asChild className="ml-2 h-9">
+                <Button variant="primary" size="sm" asChild className="ml-2">
                   <Link href={app("/editor/new")}>
                     <Plus weight="bold" />
                     new page
@@ -113,7 +103,7 @@ export function Header({
                     {menuActions.map((item) => (
                       <Button
                         key={item.label}
-                        variant={"primary" in item && item.primary ? "cloud" : "outline"}
+                        variant={"primary" in item && item.primary ? "primary" : "secondary"}
                         asChild
                       >
                         <Link href={item.href} onClick={() => setMenu(false)}>
@@ -239,19 +229,19 @@ const appNav = [
   {
     name: "your writing",
     value: "mine",
-    icon: PencilSimpleLine,
+    critter: "pencil",
     href: "/dashboard",
     color: ink.sun,
   },
   {
     name: "bookmarks",
     value: "bookmarks",
-    icon: BookmarkSimple,
+    critter: "bookmark",
     href: "/dashboard?tab=bookmarks",
     color: ink.violet,
   },
-  { name: "discover", value: "discover", icon: Compass, href: "/discover", color: ink.sky },
-  { name: "settings", value: "settings", icon: GearSix, href: "/settings", color: ink.grass },
+  { name: "discover", value: "discover", critter: "book", href: "/discover", color: ink.sky },
+  { name: "settings", value: "settings", critter: "cup", href: "/settings", color: ink.grass },
 ] as const;
 type AppSection = (typeof appNav)[number]["value"];
 // Each section has its own little scene on the sidebar hill: one critter hopping, one drifting over.
@@ -294,17 +284,23 @@ function AppNav({ active, onNavigate }: { active: AppSection; onNavigate?: () =>
               onClick={onNavigate}
               aria-current={on ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50",
+                "group relative flex items-center gap-3 rounded-xl p-2 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-sky/50",
                 on
-                  ? cn(raised, "text-ink")
-                  : "text-muted-foreground hover:bg-background hover:text-foreground",
+                  ? "bg-white text-ink shadow-[0_0_0_1px_var(--border),0_2px_0_var(--border)]"
+                  : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
               )}
             >
-              <item.icon
-                weight="bold"
-                className="size-[18px]"
-                style={on ? { color: item.color } : undefined}
-              />
+              <span
+                className={cn(
+                  "grid size-10 shrink-0 place-items-center rounded-xl bg-white",
+                  raised,
+                )}
+              >
+                <Critter
+                  kind={item.critter}
+                  className="size-7 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6 motion-reduce:transform-none"
+                />
+              </span>
               {item.name}
             </Link>
           );

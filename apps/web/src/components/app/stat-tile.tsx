@@ -1,9 +1,7 @@
 import type { Icon } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Critter, type CritterKind } from "@/components/world/critters";
 import { NotchedCard } from "./notched-card";
-import { ink, raised } from "./pill";
 
 type Tone = "grass" | "sun" | "sky" | "rose";
 
@@ -13,7 +11,6 @@ type Tone = "grass" | "sun" | "sky" | "rose";
  * `<StatTile icon={Eye} tone="sky" label="reads" value={stats?.reads} failed={failed} critter="cloud" />`
  */
 export function StatTile({
-  icon: StatIcon,
   label,
   value,
   tone,
@@ -29,18 +26,7 @@ export function StatTile({
 }) {
   return (
     <NotchedCard stripe={tone} className="group p-4 pb-7">
-      <span
-        className={cn(
-          "inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-3 text-[13px] text-ink",
-          raised,
-        )}
-      >
-        <StatIcon
-          weight="bold"
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          style={{ color: ink[tone] }}
-        />
+      <span className="block text-sm text-muted-foreground">
         <span className="truncate">{label}</span>
       </span>
       <div className="mt-4 h-9">

@@ -107,7 +107,7 @@ export function AIPanel({ postId, text }: { postId: string; text: string }) {
             onChange={setMode}
           />
           <Button
-            variant="sky"
+            variant="primary"
             className="w-full"
             disabled={!text.trim() || tooLong || busy || active}
             onClick={async () => {
@@ -169,7 +169,7 @@ export function AIPanel({ postId, text }: { postId: string; text: string }) {
       )}
       {error && job && active && (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => {
             setError("");
@@ -211,7 +211,7 @@ export function AIPanel({ postId, text }: { postId: string; text: string }) {
                 </label>
               </div>
               <Button
-                variant="outline"
+                variant="secondary"
                 className="w-full"
                 onClick={async () => {
                   try {

@@ -202,8 +202,5 @@ test("the dashboard flags a refused scheduled publish", async () => {
     </Providers>,
   );
   await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
-  const badge = [...container.querySelectorAll("span")].find(
-    (span) => span.textContent === "schedule failed",
-  );
-  expect(badge?.getAttribute("title")).toBe("the slug is taken");
+  expect(container.textContent).toContain("Schedule failed: the slug is taken");
 });

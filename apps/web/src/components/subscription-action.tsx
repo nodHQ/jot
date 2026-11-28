@@ -139,7 +139,7 @@ export function SubscriptionAction({ unsubscribe = false }: { unsubscribe?: bool
               )}
               <div className="mt-7 flex flex-wrap justify-center gap-2.5">
                 {stage === "done" ? (
-                  <Button size="lg" variant="outline" asChild>
+                  <Button size="lg" variant="secondary" asChild>
                     <Link href="/discover">browse discover</Link>
                   </Button>
                 ) : (
@@ -156,7 +156,7 @@ export function SubscriptionAction({ unsubscribe = false }: { unsubscribe?: bool
                       </Button>
                     )}
                     {stage === "failed" && (
-                      <Button size="lg" variant="outline" asChild>
+                      <Button size="lg" variant="secondary" asChild>
                         <Link href="/discover">browse discover</Link>
                       </Button>
                     )}

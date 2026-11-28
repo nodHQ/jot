@@ -21,6 +21,12 @@ beforeAll(() => {
     navigator: window.navigator,
     location: window.location,
     HTMLElement: window.HTMLElement,
+    HTMLInputElement: window.HTMLInputElement,
+    Node: window.Node,
+    NodeFilter: window.NodeFilter,
+    MutationObserver: window.MutationObserver,
+    CustomEvent: window.CustomEvent,
+    getComputedStyle: window.getComputedStyle.bind(window),
     IntersectionObserver: Observer,
     IS_REACT_ACT_ENVIRONMENT: true,
   }))
@@ -59,7 +65,7 @@ test("demo restores an older edition into the page", async () => {
   await act(async () => button(container, "history").click());
   await act(async () =>
     [...container.querySelectorAll("button")]
-      .findLast((el) => el.textContent === "restore to draft")!
+      .findLast((el) => el.textContent === "restore")!
       .click(),
   );
   const page = container.querySelector("article")!.textContent!;
@@ -85,22 +91,22 @@ test("demo publish panel edits tags and schedules", async () => {
   );
   expect(container.textContent).not.toContain("scaling");
   await act(async () => button(container, "schedule it").click());
-  expect(container.textContent).toContain("schedule for");
-  await act(async () => button(container, "schedule for tue 09:00").click());
+  expect(button(container, "choose publish time").disabled).toBe(true);
+  const label = await chooseSchedule(container);
+  await act(async () => button(container, "schedule publish").click());
   // The live page keeps its current edition; only the next one is scheduled.
-  expect(container.textContent).toContain("live · next edition tue 09:00");
-  expect(container.textContent).toContain("next edition goes live tue 09:00");
+  expect(container.textContent).toContain(`live · next edition ${label}`);
 });
 
-test("a scheduled draft goes live at the set time", async () => {
+test("a draft records its selected publish time", async () => {
   const { Demo } = await import("../src/components/landing/demo");
   const container = await mount(<Demo />);
   await act(async () => button(container, "the performance budget that survived").click());
   await act(async () => button(container, "publish").click());
   await act(async () => button(container, "schedule it").click());
-  await act(async () => button(container, "schedule for tue 09:00").click());
-  expect(container.textContent).toContain("scheduled · tue 09:00");
-  expect(container.textContent).toContain("goes live tue 09:00");
+  const label = await chooseSchedule(container);
+  await act(async () => button(container, "schedule publish").click());
+  expect(container.textContent).toContain(`scheduled · ${label}`);
 });
 
 test("unlisted pages are never emailed", async () => {
@@ -118,8 +124,8 @@ test("unlisted pages are never emailed", async () => {
   expect(email().disabled).toBe(true);
   expect(email().getAttribute("aria-checked")).toBe("false");
   expect(container.textContent).toContain("only public pages can be emailed");
-  await act(async () => button(container, "publish again").click());
-  expect(container.textContent).toContain("unlisted at /@harper/how-we-scaled-postgres");
+  await act(async () => button(container, "publish changes").click());
+  expect(container.textContent).toContain("unlisted · just now");
   expect(container.textContent).not.toContain("· emailed");
 });
 
@@ -134,8 +140,8 @@ test("a published page keeps its address when the title changes", async () => {
       .click(),
   );
   const address = "/@harper/the-performance-budget-that-survived-a-redesign";
-  expect(container.textContent).toContain(`live at ${address}`);
-  await act(async () => button(container, ".md export").click());
+  await assertShareAddress(container, address);
+  await act(async () => button(container, ".md").click());
   const source = container.querySelector("textarea")!;
   expect(source.value).toStartWith("# the performance budget that survived a redesign\n\n");
   // The whole post is in the export, not a stub.
@@ -153,7 +159,7 @@ test("a published page keeps its address when the title changes", async () => {
   );
 
   expect(container.textContent).toContain("a performance budget that survived a redesign");
-  expect(container.textContent).toContain(`live at ${address}`);
+  await assertShareAddress(container, address);
 });
 
 test("demo assist suggests without touching the page", async () => {
@@ -248,4 +254,68 @@ test("how it works explains the three steps without simulated controls", async (
     "publish it",
   ]);
   expect(container.querySelector("button")).toBeNull();
+});
+
+async function chooseSchedule(container: HTMLElement, nextMonth = false) {
+  await act(async () => container.querySelector<HTMLButtonElement>("#schedule-at")!.click());
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  if (nextMonth) {
+    await act(async () =>
+      dialog.querySelector<HTMLButtonElement>('[aria-label="Next month"]')!.click(),
+    );
+    await act(async () => button(dialog, "1").click());
+  }
+  await act(async () => button(dialog, "Use this time").click());
+  return container.querySelector("#schedule-at")!.textContent!;
+}
+
+async function assertShareAddress(container: HTMLElement, address: string) {
+  await act(async () => button(container, "Share").click());
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  expect(dialog.textContent).toContain(address);
+  await act(async () => button(dialog, "Close").click());
+}
+
+test("demo schedules remain attached to their page and submitted time", async () => {
+  const { Demo } = await import("../src/components/landing/demo");
+  const container = await mount(<Demo />);
+  await act(async () => button(container, "publish").click());
+  await act(async () => button(container, "schedule it").click());
+  const first = await chooseSchedule(container);
+  await act(async () => button(container, "schedule publish").click());
+  await act(async () => button(container, "the performance budget that survived").click());
+  expect(button(container, "schedule it").getAttribute("aria-checked")).toBe("false");
+  await act(async () => button(container, "schedule it").click());
+  const second = await chooseSchedule(container, true);
+  expect(second).not.toBe(first);
+  await act(async () => button(container, "schedule publish").click());
+  expect(container.textContent).toContain(`live · next edition ${first}`);
+  expect(container.textContent).toContain(`scheduled · ${second}`);
+  await chooseSchedule(container, true);
+  expect(container.textContent).toContain(`scheduled · ${second}`);
+});
+
+test("public Share copy feedback resets and reports clipboard failures", async () => {
+  let fail = false;
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      writeText: async () => {
+        if (fail) throw new Error("denied");
+      },
+    },
+  });
+  const { Demo } = await import("../src/components/landing/demo");
+  const container = await mount(<Demo />);
+  await act(async () => button(container, "Share").click());
+  let dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  await act(async () => button(dialog, "Copy link").click());
+  expect(dialog.textContent).toContain("Copied");
+  await act(async () => button(dialog, "Close").click());
+  await act(async () => button(container, "Share").click());
+  dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  expect(dialog.textContent).not.toContain("Copied");
+  fail = true;
+  await act(async () => button(dialog, "Copy link").click());
+  expect(dialog.querySelector('[role="alert"]')?.textContent).toContain("Could not copy");
 });

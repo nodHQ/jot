@@ -6,8 +6,7 @@ import { appLinkOrigin } from "@/lib/post-metadata";
 import { Header, Footer } from "@/components/shell";
 import { PageBody, SceneHeader } from "@/components/app";
 import { Avatar } from "@/components/post-parts";
-import { Subscribe } from "@/components/subscribe";
-import { Button } from "@/components/ui/button";
+import { Subscribe, ProfileSubscriptionAction } from "@/components/subscribe";
 import { ProfilePosts } from "./profile-posts";
 export const dynamic = "force-dynamic";
 const pageSize = 20;
@@ -37,11 +36,7 @@ export default async function Profile({ params }: { params: Promise<{ handle: st
             </span>
           }
           subtitle={author.bio || undefined}
-          actions={
-            <Button variant="outline" asChild>
-              <a href="#subscribe">get new pages by email</a>
-            </Button>
-          }
+          actions={<ProfileSubscriptionAction username={author.username} appOrigin={appOrigin} />}
         />
         <PageBody>
           <ProfilePosts

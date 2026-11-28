@@ -12,7 +12,7 @@ const focus =
  */
 export function IconButton({
   label,
-  variant = "outline",
+  variant = "ghost",
   asChild = false,
   className,
   ...props
@@ -24,8 +24,8 @@ export function IconButton({
       title={label}
       {...(asChild ? {} : { type: "button" as const })}
       className={cn(
-        "inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground transition-colors hover:bg-sky-soft [&_svg]:size-4 [&_svg]:shrink-0",
-        variant === "outline" && "bg-white shadow-[0_0_0_1px_var(--border),0_2px_0_var(--border)]",
+        "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-foreground transition-colors hover:bg-sky-soft [&_svg]:size-4 [&_svg]:shrink-0",
+        variant === "outline" && "border border-[#dedede] bg-white shadow-sm",
         focus,
         className,
       )}
@@ -70,7 +70,7 @@ export function ToolbarButton({
         : { type: "button" as const, "aria-pressed": active })}
       data-active={active || undefined}
       className={cn(
-        "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground data-active:bg-ink data-active:text-white [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-200 ease-out motion-reduce:transition-none hover:bg-background hover:text-foreground data-active:bg-white data-active:text-ink data-active:shadow-[0_0_0_1px_var(--border),0_2px_0_var(--border)] [&_svg]:size-3.5 [&_svg]:shrink-0",
         focus,
         className,
       )}

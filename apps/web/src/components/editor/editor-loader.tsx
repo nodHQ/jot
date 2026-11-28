@@ -34,7 +34,7 @@ export function EditorLoader({ id }: { id: string }) {
           title="this page wouldn't open."
           body={<span role="alert">{error}</span>}
           action={
-            <Button asChild variant="outline">
+            <Button asChild variant="secondary">
               <Link href="/dashboard">back to your library</Link>
             </Button>
           }

@@ -194,7 +194,7 @@ describe("the pages pane", () => {
     expect(rows()[0]!.textContent).toContain("draft · ");
     // The footer chip names the writer and counts the pages.
     expect(pane.textContent).toContain("harper");
-    expect(pane.textContent).toContain("3 pages");
+    expect(pane.textContent).not.toContain("3 pages");
     expect(pane.querySelector('a[aria-label="Back to your library"]')).not.toBeNull();
     expect(pane.querySelector('button[aria-label="New page"]')).not.toBeNull();
     // The open page's row follows the title being typed.
@@ -272,7 +272,7 @@ describe("the workspace", () => {
     const page = container.querySelector(".ProseMirror")!.closest("[hidden]");
     expect(page).not.toBeNull();
     const buttons = [...container.querySelectorAll("figcaption button")].map((b) => b.textContent);
-    expect(buttons).toEqual(["copy", "download"]);
+    expect(buttons).toEqual(["Copy Markdown", "Download"]);
     const title = container.querySelector("#story-title")!;
     await act(async () => handler(title, "onChange")!({ target: { value: "Quiet mornings" } }));
     expect(view.textContent).toStartWith("# Quiet mornings");

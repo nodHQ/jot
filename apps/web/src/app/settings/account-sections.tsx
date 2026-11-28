@@ -57,7 +57,7 @@ function RowSkeletons() {
 /** A retry under a section that failed to load. */
 function RetryButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button variant="outline" size="sm" type="button" className="w-fit" onClick={onClick}>
+    <Button variant="secondary" size="sm" type="button" className="w-fit" onClick={onClick}>
       <ArrowClockwise weight="bold" />
       try again
     </Button>
@@ -75,7 +75,7 @@ export function EmailSection({ config, configError }: { config: Config; configEr
       footer={
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           disabled={!config.emailEnabled || busy}
           onClick={async () => {
             setBusy(true);
@@ -196,17 +196,17 @@ export function Subscribers() {
       footer={
         total !== null && (
           <>
-            <Button variant="ghost" type="button" disabled={busy} onClick={() => load(0)}>
+            <Button variant="tertiary" type="button" disabled={busy} onClick={() => load(0)}>
               <ArrowClockwise weight="bold" />
               refresh
             </Button>
             {more && (
-              <Button variant="outline" type="button" disabled={busy} onClick={() => load(next)}>
+              <Button variant="secondary" type="button" disabled={busy} onClick={() => load(next)}>
                 show more
               </Button>
             )}
             {!!total && (
-              <Button variant="outline" type="button" disabled={busy} onClick={download}>
+              <Button variant="secondary" type="button" disabled={busy} onClick={download}>
                 <DownloadSimple weight="bold" />
                 download csv
               </Button>
@@ -252,7 +252,7 @@ export function Subscribers() {
                   </span>
                 </span>
                 <Button
-                  variant="ghost"
+                  variant="tertiary"
                   size="sm"
                   type="button"
                   aria-label={`Remove ${subscriber.email}`}
@@ -327,7 +327,7 @@ export function BlockedReaders() {
                 </span>
               </span>
               <Button
-                variant="outline"
+                variant="tertiary"
                 size="sm"
                 type="button"
                 aria-label={`Unblock ${reader.user.name}`}
@@ -377,7 +377,7 @@ export function CustomDomainSection({ target }: { target: string }) {
           <>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={() =>
                 run(async () => {
@@ -541,7 +541,7 @@ export function ExportSection() {
       title="export everything"
       description="a zip with every page as Markdown, drafts and live copies included."
       footer={
-        <Button variant="outline" type="button" disabled={busy} onClick={download}>
+        <Button variant="secondary" type="button" disabled={busy} onClick={download}>
           <DownloadSimple weight="bold" />
           {busy ? "preparing zip…" : "download zip"}
         </Button>

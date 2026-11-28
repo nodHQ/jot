@@ -39,7 +39,9 @@ function SettingsContent() {
     bio: user?.bio || "",
     avatar: user?.avatar || "",
   });
-  const dirty = !!user && (name !== user.name || bio !== user.bio || avatar !== user.avatar);
+  const dirty =
+    !!user &&
+    (name !== (user.name || "") || bio !== (user.bio || "") || avatar !== (user.avatar || ""));
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -73,11 +75,11 @@ function SettingsContent() {
         cast={["cup", "star", "cloud"]}
       />
       <PageBody>
-        <div className="relative -mt-14 grid gap-5">
+        <div className="relative pt-6 grid gap-5">
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (busy || uploading) return;
+              if (busy || uploading || !dirty) return;
               setBusy(true);
               setError("");
               try {
@@ -107,7 +109,9 @@ function SettingsContent() {
                   <p role="status" className="mr-auto text-xs text-muted-foreground">
                     {dirty ? "you have unsaved changes." : "your profile is up to date."}
                   </p>
-                  <Button disabled={busy || uploading}>{busy ? "saving…" : "save profile"}</Button>
+                  <Button disabled={busy || uploading || !dirty}>
+                    {busy ? "saving…" : "save profile"}
+                  </Button>
                 </>
               }
             >
@@ -143,7 +147,7 @@ function SettingsContent() {
                       />
                     </label>
                     {avatar && (
-                      <Button variant="ghost" onClick={() => setAvatar("")} type="button">
+                      <Button variant="tertiary" onClick={() => setAvatar("")} type="button">
                         remove
                       </Button>
                     )}
