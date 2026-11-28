@@ -1,5 +1,6 @@
 {
   "name": "jot",
+  "description": "Open-source writing and publishing with Markdown, styled pages, and draft sharing.",
   "private": true,
   "packageManager": "bun@1.4.4",
   "workspaces": [

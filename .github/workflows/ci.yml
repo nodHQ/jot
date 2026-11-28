@@ -1,3 +1,4 @@
+# Validate source, services, and production containers on pushes and pull requests.
 name: CI
 on:
   push:

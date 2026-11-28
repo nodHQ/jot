@@ -1,3 +1,4 @@
+# Keep local state, generated output, and secrets out of Docker builds.
 .git
 .neon
 **/node_modules

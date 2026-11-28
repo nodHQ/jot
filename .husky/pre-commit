@@ -1,3 +1,4 @@
+# Format staged files, then verify the workspace before committing.
 bun run lint-staged
 bun run check
 bun run test
