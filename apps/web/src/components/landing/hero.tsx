@@ -20,7 +20,8 @@ export function Hero() {
           {...rise(0)}
           className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 py-1.5 pl-1.5 pr-3 font-mono text-xs backdrop-blur-md"
         >
-          <span className="rounded-full bg-white px-2 py-0.5 text-ink">open source</span>publishing
+          <span className="rounded-full bg-white px-2 py-0.5 text-ink">open source</span>for notes
+          that deserve a link
         </motion.p>
         <motion.h1
           {...rise(0.08)}
