@@ -1,8 +1,8 @@
-# Railway deployment
+# Railway deployment alternative
 
 Run web, API and the continuous worker in one Railway project/environment. Keep the existing Neon database/object storage and Resend account. Only web needs public networking; a free `*.up.railway.app` address is sufficient, subject to name availability. No Vercel deployment is required.
 
-The initial instance is [usejot.up.railway.app](https://usejot.up.railway.app), deployed in Singapore on 28 November 2026. The deployed revision and live acceptance evidence are recorded in [Verification](VERIFICATION.md#railway-deployment-28-november-2026).
+The initial all-Railway deployment used `usejot.up.railway.app` on 28 November 2026. The frontend subsequently moved to [usejot.vercel.app](https://usejot.vercel.app); the old Railway frontend is stopped. Follow [Vercel deployment](VERCEL.md) for the current hosted topology. Historical all-Railway acceptance evidence remains in [Verification](VERIFICATION.md#railway-deployment-28-november-2026).
 
 ## Service settings
 

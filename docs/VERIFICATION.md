@@ -2,9 +2,23 @@
 
 This page records checks against specific revisions and environments. For the steps to verify a new deployment, see [Operations](OPERATIONS.md#release-gates).
 
+## Vercel cutover, 28 November 2026
+
+Deployed source `320d3dd6c85e6113fc9fb3ce1caa34966d51f223` at [usejot.vercel.app](https://usejot.vercel.app). Vercel serves the frontend; Railway runs the Go API and worker in Singapore. Existing Neon database/storage and Resend remain in use. The old Railway frontend is stopped and its GitHub source disconnected. The free `jot.vercel.app` hostname was already assigned elsewhere.
+
+- [CI run 46116705896](https://github.com/toovinod/jot/actions/runs/46116705896) passed both verification and container jobs, including 296 frontend tests, 5 tooling tests, Go/database/race tests, production builds and both source and container HTTP smoke checks. New tests cover authenticated origin access and visitor-address parsing.
+- Twenty-three live checks passed through the Vercel hostname, followed by account/content cleanup. Coverage includes signup, secure session cookies, login/logout, invalid origins, anonymous access, draft persistence/conflicts/privacy, revocable draft links, publication and server-rendered reading, snapshot isolation, engagement, comments, edition restore, feeds, sitemap, validated ZIP export, password reset/session revocation and token replay rejection.
+- A valid 5,763,023-byte PNG passed through Vercel to Neon object storage and returned identical bytes anonymously. A separate small cover upload also passed. A 5.5 MB JSON request (including whitespace padding) saved the full supported 500,000-byte text document, which was read back intact. These checks exercise external routing beyond the function body-size limit.
+- The actual Railway worker completed verification, subscription confirmation, newsletter and password-reset jobs. Generated verification links used the new Vercel origin. Resend reported all four emails delivered to the owner's approved Gmail inbox/alias. Confirmation, reset and one-click unsubscribe tokens were exercised; Gmail UI was not automated.
+- A scheduled post was published by the independent worker on its normal minute pass and became publicly readable. The disposable account and its posts/assets were deleted; a subsequent database check confirmed the account was absent.
+- Direct public API requests without a proxy credential were rejected while read-only health remained available. Vercel overwrote forged proxy credentials and forwarding addresses. Forged client IPs did not add anonymous reader keys; the stored HMAC matched an independently observed client address. The API no longer trusts the former private frontend CIDR.
+- Dia checked login rendering and required-field validation, then the actual published reader page and its hydrated subscription form. The reader had no horizontal overflow at 375 by 812, and mobile navigation opened and closed. The temporary viewport was reset. Authenticated editor UI coverage comes from the earlier local browser pass and mounted tests, rather than a repeated live editor UI pass.
+
+AI and author custom domains remain disabled. Backup/restore, alerts, broad email suppression/abuse controls, physical-device accessibility and capacity checks remain the [public-launch gates](RELEASE_READINESS.md#work-before-public-launch). No test suite establishes that every possible bug or failure mode is absent.
+
 ## Railway deployment, 28 November 2026
 
-Deployed source `6dab8f5d432ca790db63d83b74a083163138068f` at [usejot.up.railway.app](https://usejot.up.railway.app). Web, Go API and continuous worker report healthy in one Railway project, with Singapore selected beside Neon. Only web exposes a public HTTP domain. API migrations completed successfully. Resend uses the existing verified sender domain.
+Historical deployment before the Vercel cutover: source `6dab8f5d432ca790db63d83b74a083163138068f` at `usejot.up.railway.app`. Web, Go API and continuous worker report healthy in one Railway project, with Singapore selected beside Neon. Only web exposes a public HTTP domain. API migrations completed successfully. Resend uses the existing verified sender domain.
 
 - [CI run 46113689614](https://github.com/toovinod/jot/actions/runs/46113689614) passed both `verify` and `containers`: formatting, source policy, TypeScript, Go vet, frontend/tooling/backend/database tests, Go race tests, production builds, source HTTP integration and container/Caddy smoke. Metadata tests now isolate their origin environment instead of assuming CI leaves it unset.
 - Live checks used only newly created disposable accounts and their posts in the hosted database. Existing accounts/content were not modified. Signup, login/logout, Secure/HttpOnly/SameSite cookies, anonymous access rejection and invalid-origin rejection passed through the public HTTPS frontend.

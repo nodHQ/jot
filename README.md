@@ -14,6 +14,8 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+Hosted instance: [usejot.vercel.app](https://usejot.vercel.app).
+
 ## About
 
 Jot turns notes and Markdown into pages you can publish at `/@username/slug`. Paste existing writing or start with a blank page. Edit rich text, images, and code, then choose the page's typography, width, and theme.
