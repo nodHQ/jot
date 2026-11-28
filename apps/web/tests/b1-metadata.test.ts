@@ -1,5 +1,19 @@
-import { expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { defaultAppearance, type Post, type Snapshot } from "@jot/contracts";
+const originalOrigin = {
+  app: process.env.APP_ORIGIN,
+  public: process.env.NEXT_PUBLIC_APP_URL,
+};
+beforeEach(() => {
+  delete process.env.APP_ORIGIN;
+  delete process.env.NEXT_PUBLIC_APP_URL;
+});
+afterEach(() => {
+  if (originalOrigin.app === undefined) delete process.env.APP_ORIGIN;
+  else process.env.APP_ORIGIN = originalOrigin.app;
+  if (originalOrigin.public === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+  else process.env.NEXT_PUBLIC_APP_URL = originalOrigin.public;
+});
 mock.module("next/headers", () => ({
   headers: async () => new Headers({ host: "jot.example", "x-forwarded-proto": "https" }),
 }));

@@ -17,9 +17,9 @@ Connect every service to this repository's `main` branch, with the repository ro
 | Public networking         | Generated domain, target port 3000 | None                   | None                   |
 | Serverless/sleeping       | Off                                | Off                    | Off                    |
 
-Set `APP_ENV=production` and the same exact HTTPS `APP_ORIGIN` on all three services. Reference `https://${{web.RAILWAY_PUBLIC_DOMAIN}}` on API/worker and `https://${{RAILWAY_PUBLIC_DOMAIN}}` on web.
+Set `APP_ENV=production` and the same exact HTTPS `APP_ORIGIN` on all three services. After generating the frontend domain, use its literal HTTPS origin on API/worker to avoid a circular deployment dependency on web. Web can use `https://${{RAILWAY_PUBLIC_DOMAIN}}`. The selected initial hostname is `usejot.up.railway.app`; `jot.up.railway.app` was unavailable on 28 November 2026.
 
-Set web's `API_INTERNAL_URL=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080` at build time and runtime. Its Dockerfile declares this argument; Next rewrites capture it at build time. Rebuild web when changing it. Private networking is available at runtime, so builds must not require a live API.
+Set web's `API_INTERNAL_URL=http://api.railway.internal:8080` at build time and runtime, using the API's actual private DNS name. Its Dockerfile declares this argument; Next rewrites capture it at build time. Rebuild web when changing it. If using a service reference instead, create/rename services before adding references and confirm the resolved value: a stale namespace can silently produce `http://:8080`. Private networking is available at runtime, so builds must not require a live API.
 
 Watch web, shared packages, root manifests/lockfile, its Dockerfile and `.dockerignore` for web rebuilds. Both Go services must watch `apps/api/**` and the Go Dockerfile: the worker implementation lives in `apps/api/cmd/worker`, not `apps/worker`.
 
