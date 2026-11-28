@@ -12,7 +12,7 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-https://github.com/user-attachments/assets/a6b58a6f-ec77-4447-a027-63eff08e39dc
+https://github.com/user-attachments/assets/5fe3955e-33be-47a2-89ad-8a3c44426ee6
 
 Hosted instance: [usejot.vercel.app](https://usejot.vercel.app).
 
