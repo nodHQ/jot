@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/hmac"
 	"encoding/json"
 	"errors"
 	"io"
@@ -26,6 +27,10 @@ func (s *Server) security(next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		if s.Config.APIProxySecret != "" && !s.proxyAuthenticated(r) && !s.trustedPeer(r) && !((r.Method == "GET" || r.Method == "HEAD") && r.URL.Path == "/api/health") {
+			writeError(w, 403, "Request must use the application origin", "invalid_proxy")
+			return
+		}
 		if r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
 			if r.URL.Path != "/api/subscriptions/one-click" && r.Header.Get("Origin") != s.Config.Origin && !s.customDomainOrigin(r) {
 				writeError(w, 403, "Request origin is not allowed", "origin")
@@ -222,6 +227,17 @@ func (s *Server) clientIP(r *http.Request) string {
 		return peer
 	}
 	addr = addr.Unmap()
+	if s.proxyAuthenticated(r) {
+		// Vercel replaces this header at its edge. Only our authenticated frontend may
+		// assert it; Railway replaces X-Real-IP with the frontend's address instead.
+		values := r.Header.Values("X-Vercel-Forwarded-For")
+		if len(values) == 1 {
+			if client, err := netip.ParseAddr(strings.TrimSpace(values[0])); err == nil && client.Zone() == "" {
+				return client.Unmap().String()
+			}
+		}
+		return addr.String()
+	}
 	if !s.trusted(addr) {
 		return addr.String()
 	}
@@ -269,6 +285,20 @@ func (s *Server) trusted(addr netip.Addr) bool {
 		}
 	}
 	return false
+}
+
+func (s *Server) proxyAuthenticated(r *http.Request) bool {
+	values := r.Header.Values("X-Jot-Proxy-Token")
+	return s.Config.APIProxySecret != "" && len(values) == 1 && hmac.Equal([]byte(values[0]), []byte(s.Config.APIProxySecret))
+}
+
+func (s *Server) trustedPeer(r *http.Request) bool {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return false
+	}
+	addr, err := netip.ParseAddr(host)
+	return err == nil && s.trusted(addr.Unmap())
 }
 
 func encodeJSON(v any) []byte { b, _ := json.Marshal(v); return b }

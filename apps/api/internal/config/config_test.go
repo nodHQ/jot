@@ -130,3 +130,19 @@ func TestTrustedProxyHeaderSelection(t *testing.T) {
 		t.Fatal("proxy header environment ignored")
 	}
 }
+
+func TestAPIProxySecretIsOptionalButStrong(t *testing.T) {
+	t.Setenv("APP_ENV", "test")
+	for _, secret := range []string{"", "0123456789abcdef0123456789abcdef"} {
+		if err := Validate(Config{Origin: "https://jot.example", APIProxySecret: secret}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if Validate(Config{Origin: "https://jot.example", APIProxySecret: "short"}) == nil {
+		t.Fatal("weak public-origin credential accepted")
+	}
+	t.Setenv("API_PROXY_SECRET", "0123456789abcdef0123456789abcdef")
+	if FromEnv().APIProxySecret != "0123456789abcdef0123456789abcdef" {
+		t.Fatal("origin credential environment ignored")
+	}
+}

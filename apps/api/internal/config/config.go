@@ -28,6 +28,7 @@ type Config struct {
 	S3PublicURL        string
 	TrustedProxyCIDRs  string
 	TrustedProxyHeader string
+	APIProxySecret     string
 	// CustomDomainTarget is the CNAME host authors point custom domains at; empty disables custom domains.
 	CustomDomainTarget string
 	// ViewHashSecret keys the anonymous view-dedupe HMAC; share it across replicas and restarts. Empty uses a
@@ -60,6 +61,7 @@ func FromEnv() Config {
 		Origin:             strings.TrimRight(env("APP_ORIGIN", "http://localhost:3000"), "/"),
 		TrustedProxyCIDRs:  os.Getenv("TRUSTED_PROXY_CIDRS"),
 		TrustedProxyHeader: env("TRUSTED_PROXY_HEADER", "X-Forwarded-For"),
+		APIProxySecret:     os.Getenv("API_PROXY_SECRET"),
 		UploadDir:          env("UPLOAD_DIR", "./uploads"),
 		OpenAIKey:          os.Getenv("OPENAI_API_KEY"),
 		OpenAIModel:        env("OPENAI_MODEL", DefaultOpenAIModel),
@@ -110,6 +112,9 @@ func Validate(c Config) error {
 	}
 	if c.TrustedProxyHeader != "" && c.TrustedProxyHeader != "X-Forwarded-For" && c.TrustedProxyHeader != "X-Real-IP" {
 		return errors.New("TRUSTED_PROXY_HEADER must be X-Forwarded-For or X-Real-IP")
+	}
+	if c.APIProxySecret != "" && len(c.APIProxySecret) < 32 {
+		return errors.New("API_PROXY_SECRET must be empty or at least 32 characters")
 	}
 	if c.ViewHashSecret != "" && len(c.ViewHashSecret) < 32 {
 		return errors.New("VIEW_HASH_SECRET must be empty or at least 32 characters")

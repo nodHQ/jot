@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appOrigin, customDomainHeader } from "@/lib/app-origin";
+import { upstreamHeaders } from "@/lib/upstream-headers";
 
 const api = process.env.API_INTERNAL_URL || "http://127.0.0.1:8080";
 const ttl = 60_000;
@@ -27,6 +28,7 @@ async function resolve(host: string): Promise<string | null> {
   try {
     const response = await fetch(`${api}/api/domains/resolve?host=${encodeURIComponent(host)}`, {
       cache: "no-store",
+      headers: upstreamHeaders(),
       signal: AbortSignal.timeout(2000),
     });
     if (response.ok) {

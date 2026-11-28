@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { postPath, type SitemapEntry } from "@jot/contracts";
 import { publicOrigin } from "@/lib/post-metadata";
+import { upstreamHeaders } from "@/lib/upstream-headers";
 const api = process.env.API_INTERNAL_URL || "http://127.0.0.1:8080";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await publicOrigin();
@@ -9,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const response = await fetch(`${api}/api/sitemap`, {
       cache: "no-store",
+      headers: upstreamHeaders(),
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) return pages;

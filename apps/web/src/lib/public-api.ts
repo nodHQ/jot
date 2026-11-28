@@ -1,11 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { upstreamHeaders } from "./upstream-headers";
 const base = process.env.API_INTERNAL_URL || "http://127.0.0.1:8080";
 /** Public reads never carry the reader's session or enter Next's shared cache. */
 export const publicApi = cache(async function publicApi<T>(path: string): Promise<T> {
   const response = await fetch(`${base}/api${path}`, {
     cache: "no-store",
+    headers: upstreamHeaders(),
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 404) notFound();

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "routes": [
+    {
+      "src": "/(api(?:/.*)?|media(?:/.*)?|rss\\.xml|@[^/]+/rss\\.xml)",
+      "continue": true,
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-jot-proxy-token" },
+          "args": "$API_PROXY_SECRET",
+          "env": ["API_PROXY_SECRET"]
+        }
+      ]
+    }
+  ]
+}

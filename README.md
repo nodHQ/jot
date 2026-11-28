@@ -36,7 +36,8 @@ Open [localhost:3000](http://localhost:3000) to sign up, write, and publish. The
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) explains how the web app, Go API, PostgreSQL, and worker fit together.
-- [Railway deployment](docs/RAILWAY.md) runs the frontend, API and worker in one project.
+- [Vercel deployment](docs/VERCEL.md) runs the frontend on Vercel with the API and worker on Railway.
+- [Railway deployment](docs/RAILWAY.md) describes the alternative with all three services in one project.
 - [API reference](docs/API.md) documents routes, data formats, and limits.
 - [Product scope](docs/PLAN.md) and [verification](docs/VERIFICATION.md) record supported features and testing history.
 - [Release readiness](docs/RELEASE_READINESS.md) lists feature coverage and the work remaining before public launch.

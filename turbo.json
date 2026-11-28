@@ -38,6 +38,7 @@
     "APP_ENV",
     "TRUSTED_PROXY_CIDRS",
     "TRUSTED_PROXY_HEADER",
+    "API_PROXY_SECRET",
     "VIEW_HASH_SECRET"
   ],
   "tasks": {
