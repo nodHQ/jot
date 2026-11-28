@@ -110,3 +110,23 @@ func TestViewHashSecretIsOptionalButNotWeak(t *testing.T) {
 		t.Fatal("rejected a 32-character VIEW_HASH_SECRET")
 	}
 }
+
+func TestTrustedProxyHeaderSelection(t *testing.T) {
+	t.Setenv("APP_ENV", "test")
+	t.Setenv("TRUSTED_PROXY_HEADER", "")
+	if FromEnv().TrustedProxyHeader != "X-Forwarded-For" {
+		t.Fatal("default proxy chain changed")
+	}
+	for _, header := range []string{"", "X-Forwarded-For", "X-Real-IP"} {
+		if err := Validate(Config{Origin: "https://jot.example", TrustedProxyHeader: header}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if Validate(Config{Origin: "https://jot.example", TrustedProxyHeader: "Forwarded"}) == nil {
+		t.Fatal("accepted unsupported proxy header")
+	}
+	t.Setenv("TRUSTED_PROXY_HEADER", "X-Real-IP")
+	if FromEnv().TrustedProxyHeader != "X-Real-IP" {
+		t.Fatal("proxy header environment ignored")
+	}
+}

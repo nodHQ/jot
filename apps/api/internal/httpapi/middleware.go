@@ -225,6 +225,19 @@ func (s *Server) clientIP(r *http.Request) string {
 	if !s.trusted(addr) {
 		return addr.String()
 	}
+	// Some managed ingress providers replace X-Real-IP rather than exposing a supported
+	// X-Forwarded-For chain. Only accept this single address from an explicitly trusted peer.
+	if s.Config.TrustedProxyHeader == "X-Real-IP" {
+		values := r.Header.Values("X-Real-IP")
+		if len(values) != 1 {
+			return addr.String()
+		}
+		client, err := netip.ParseAddr(strings.TrimSpace(values[0]))
+		if err != nil || client.Zone() != "" {
+			return addr.String()
+		}
+		return client.Unmap().String()
+	}
 	forwarded := r.Header.Get("X-Forwarded-For")
 	if forwarded == "" || len(forwarded) > 2048 {
 		return addr.String()

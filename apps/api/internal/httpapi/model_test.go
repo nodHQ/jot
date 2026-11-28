@@ -120,6 +120,38 @@ func TestTrustedProxyClientAddress(t *testing.T) {
 	}
 }
 
+func TestTrustedProxySingleClientAddress(t *testing.T) {
+	s := NewServer(nil, config.Config{TrustedProxyCIDRs: "fd12::/16", TrustedProxyHeader: "X-Real-IP"})
+	cases := []struct {
+		name, peer string
+		headers    []string
+		want       string
+	}{
+		{"trusted IPv4 client", "[fd12::2]:9000", []string{"203.0.113.5"}, "203.0.113.5"},
+		{"trusted IPv6 client", "[fd12::2]:9000", []string{"2001:db8::5"}, "2001:db8::5"},
+		{"mapped IPv4 client", "[fd12::2]:9000", []string{"::ffff:203.0.113.5"}, "203.0.113.5"},
+		{"untrusted spoof", "203.0.113.4:9000", []string{"1.2.3.4"}, "203.0.113.4"},
+		{"missing", "[fd12::2]:9000", nil, "fd12::2"},
+		{"chain rejected", "[fd12::2]:9000", []string{"1.2.3.4, 203.0.113.5"}, "fd12::2"},
+		{"duplicates rejected", "[fd12::2]:9000", []string{"1.2.3.4", "203.0.113.5"}, "fd12::2"},
+		{"zone rejected", "[fd12::2]:9000", []string{"fe80::1%eth0"}, "fd12::2"},
+		{"invalid rejected", "[fd12::2]:9000", []string{"not-an-ip"}, "fd12::2"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest("GET", "/", nil)
+			r.RemoteAddr = tc.peer
+			for _, value := range tc.headers {
+				r.Header.Add("X-Real-IP", value)
+			}
+			r.Header.Set("X-Forwarded-For", "9.9.9.9")
+			if got := s.clientIP(r); got != tc.want {
+				t.Fatalf("got %s want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestResponseCacheIsBoundedByBytes(t *testing.T) {
 	s := NewServer(nil, config.Config{})
 	h := s.cached(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(make([]byte, 3<<20)) })

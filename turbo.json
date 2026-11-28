@@ -37,6 +37,7 @@
     "GOTOOLCHAIN",
     "APP_ENV",
     "TRUSTED_PROXY_CIDRS",
+    "TRUSTED_PROXY_HEADER",
     "VIEW_HASH_SECRET"
   ],
   "tasks": {

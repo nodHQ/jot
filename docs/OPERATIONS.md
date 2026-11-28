@@ -1,5 +1,7 @@
 # Self-hosting and operations
 
+For web, API and worker in one Railway project, see [Railway deployment](RAILWAY.md).
+
 ## Environment
 
 Copy [`.env.example`](../.env.example) to `.env` and set values for the target environment. Root Bun commands load `.env` and Turbo passes supported values to workspaces. Export the variables when running `go run` directly. Relative upload paths resolve from the Go process's working directory. Containers use `/data/uploads`.

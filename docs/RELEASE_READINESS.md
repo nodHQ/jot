@@ -4,7 +4,7 @@ Reviewed on 27 November 2026 against `0b1f523` plus the local validation and doc
 
 ## Current decision
 
-The implemented writing and publishing app is suitable for a staging deployment. Public launch still requires the deployment and operational gates below. The proposed website domain is `usejot.com`; availability, purchase and DNS setup have not been confirmed. No hosting platform has been selected.
+The implemented writing and publishing app is suitable for a staging deployment. Public launch still requires the deployment and operational gates below. As of 28 November 2026, the selected setup is web, API and worker in one Railway project, initially using a free `*.up.railway.app` domain. Prefer `jot`, then `usejot`, subject to Railway name availability. Deployment and target-host acceptance are still pending; see [Railway deployment](RAILWAY.md).
 
 ## Feature verification
 
