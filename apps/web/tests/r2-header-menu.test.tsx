@@ -76,8 +76,8 @@ const links = () =>
     .slice(1)
     .map((a) => [a.textContent?.trim(), a.getAttribute("href")]);
 
-test("on phones the header menu holds the hidden links and the signed-out actions", async () => {
-  session(null);
+test("the signed-in mobile menu holds session actions and restores keyboard focus", async () => {
+  session({ id: "h", username: "harper", name: "Harper", bio: "", avatar: "" });
   const container = await mountHeader();
   const trigger = container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement;
   expect(trigger).not.toBeNull();
@@ -86,9 +86,8 @@ test("on phones the header menu holds the hidden links and the signed-out action
   await act(async () => trigger.click());
   expect(dialog()).not.toBeNull();
   expect(links()).toEqual([
-    ["github", expect.stringContaining("github.com")],
-    ["log in", "/login"],
-    ["start writing", "/signup"],
+    ["dashboard", "/dashboard"],
+    ["new page", "/editor/new"],
   ]);
   // Focus moves into the menu, and Escape closes it and hands focus back to the button.
   expect(dialog()!.contains(document.activeElement)).toBe(true);
@@ -102,21 +101,15 @@ test("on phones the header menu holds the hidden links and the signed-out action
   expect(document.activeElement).toBe(trigger as unknown as Element);
 });
 
-test("signed in, the menu offers the dashboard and a new page; on a custom domain links are absolute", async () => {
-  session({ id: "h", username: "harper", name: "Harper", bio: "", avatar: "" });
+test("signed-out navigation keeps one login link and respects the app origin", async () => {
+  session(null);
   let container = await mountHeader();
-  await act(async () =>
-    (container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement).click(),
-  );
-  expect(links().map(([label]) => label)).toEqual(["github", "dashboard", "new page"]);
+  expect(container.querySelector('button[aria-label="Open menu"]')).toBeNull();
+  expect(container.querySelector('a[href="/login"]')?.textContent?.trim()).toBe("log in");
   await act(async () => root!.unmount());
   root = null;
 
   session(null);
   container = await mountHeader("https://jot.example");
-  await act(async () =>
-    (container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement).click(),
-  );
-  expect(links()).toContainEqual(["log in", "https://jot.example/login"]);
-  expect(links()).toContainEqual(["start writing", "https://jot.example/signup"]);
+  expect(container.querySelector('a[href="https://jot.example/login"]')).not.toBeNull();
 });

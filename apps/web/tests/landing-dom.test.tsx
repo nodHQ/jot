@@ -239,11 +239,13 @@ test("the share link is an example and says copied only when the copy worked", a
   expect(button(worked, "cop").textContent).toBe("copied");
 });
 
-test("how it works marks its results as examples", async () => {
+test("how it works explains the three steps without simulated controls", async () => {
   const { HowItWorks } = await import("../src/components/landing/how-it-works");
   const container = await mount(<HowItWorks />);
-  await act(async () => button(container, "paste").click());
-  expect(container.textContent).toContain("headings kept.");
-  await act(async () => button(container, "publish this page").click());
-  expect(container.textContent).toContain("live as edition 1.");
+  expect([...container.querySelectorAll("h3")].map((node) => node.textContent)).toEqual([
+    "paste it in",
+    "give it a look",
+    "publish it",
+  ]);
+  expect(container.querySelector("button")).toBeNull();
 });

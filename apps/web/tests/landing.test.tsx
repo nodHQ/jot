@@ -53,7 +53,6 @@ test("how it works is anchored and has three stops", () => {
     expect(text(html)).toContain(stop);
   expect(text(html)).toContain("paste from Google Docs, Word or the web.");
   expect(text(html)).not.toContain("Notion");
-  expect(html).toMatch(/aria-pressed="true"[^>]*font-sans|font-sans[^>]*aria-pressed="true"/);
 });
 
 test("landing sections leave handles to the product", () => {

@@ -13,7 +13,7 @@ const buttonVariants = cva(
       variant: {
         default: `bg-ink text-white shadow-[0_4px_0_#000] active:shadow-[0_1px_0_#000] ${press}`,
         sky: `bg-sky text-white shadow-[0_4px_0_var(--sky-deep)] active:shadow-[0_1px_0_var(--sky-deep)] ${press}`,
-        sun: `bg-sun text-ink shadow-[0_4px_0_#d5a52c] hover:bg-[#ffdf78] active:shadow-[0_1px_0_#d5a52c] ${press}`,
+        cloud: `bg-white text-sky-deep shadow-[0_4px_0_rgba(18,96,166,.25)] hover:bg-sky-soft active:shadow-[0_1px_0_rgba(18,96,166,.25)] ${press}`,
         outline: `bg-white text-ink shadow-[0_0_0_1px_var(--border),0_3px_0_var(--border)] hover:bg-sky-soft/40 active:shadow-[0_0_0_1px_var(--border),0_1px_0_var(--border)] ${press}`,
         destructive: `bg-destructive text-white shadow-[0_4px_0_#9b1c26] active:shadow-[0_1px_0_#9b1c26] ${press}`,
         ghost: "text-foreground transition-colors hover:bg-sky-soft active:bg-sky-soft/70",
@@ -23,6 +23,7 @@ const buttonVariants = cva(
         default: "h-10 px-5",
         sm: "h-8 px-3.5 text-xs",
         lg: "h-12 px-6 text-[15px]",
+        landing: "h-12 w-36 px-4 text-[15px] sm:w-40",
         icon: "size-9",
       },
     },

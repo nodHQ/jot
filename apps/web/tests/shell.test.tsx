@@ -30,8 +30,7 @@ test("on a custom domain the header and footer link to the app origin", () => {
   const header = renderToStaticMarkup(<Header appOrigin={origin} />);
   expect(header).toContain(`href="${origin}/"`);
   const footer = renderToStaticMarkup(<Footer appOrigin={origin} />);
-  for (const path of ["/signup", "/privacy", "/terms"])
-    expect(footer).toContain(`href="${origin}${path}"`);
+  for (const path of ["/privacy", "/terms"]) expect(footer).toContain(`href="${origin}${path}"`);
   // Without an origin the links stay relative, as on the app itself.
   expect(renderToStaticMarkup(<Header />)).toContain('href="/"');
   expect(renderToStaticMarkup(<Footer />)).toContain('href="/privacy"');

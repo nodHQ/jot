@@ -186,8 +186,9 @@ function PostText({ size }: { size: keyof typeof reading }) {
           return (
             <pre
               key={i}
+              tabIndex={0}
               className={cn(
-                "overflow-x-auto rounded-md bg-[#f6f3ea] font-mono leading-relaxed text-[#3d3a30]",
+                "overflow-x-auto rounded-md bg-[#f6f3ea] font-mono leading-relaxed text-[#3d3a30] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
                 type.code,
               )}
             >
@@ -337,7 +338,7 @@ function Laptop() {
             <div
               tabIndex={0}
               aria-label="Harper's post on the web"
-              className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 outline-none [scrollbar-width:thin] sm:px-6"
+              className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-6"
             >
               <p className="text-xl leading-tight tracking-[-0.02em]">{postTitle}</p>
               <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{postSubtitle}</p>
@@ -430,7 +431,7 @@ function Phone() {
             <div
               tabIndex={0}
               aria-label="Harper's post in the email"
-              className="min-h-0 flex-1 overflow-y-auto px-3 py-2 outline-none [scrollbar-width:none]"
+              className="min-h-0 flex-1 overflow-y-auto px-3 py-2 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               <p className="mb-2 text-[10px] leading-relaxed text-muted-foreground">
                 {postSubtitle}

@@ -22,5 +22,5 @@ test("filled variant uses currentColor for small sizes", () => {
 test("Brand links home with the wordmark", () => {
   const html = renderToStaticMarkup(<Brand />);
   expect(html).toContain('href="/"');
-  expect(html).toContain(">jot<");
+  expect(html).toContain(">Jot<");
 });

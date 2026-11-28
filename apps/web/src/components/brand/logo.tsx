@@ -66,7 +66,7 @@ export function Brand({
       )}
     >
       <JotMark animate={animate} className="size-8" />
-      <span>jot</span>
+      <span>Jot</span>
     </Link>
   );
 }

@@ -6,7 +6,6 @@ import {
   Compass,
   DotsThree,
   GearSix,
-  GithubLogo,
   List,
   PencilSimpleLine,
   Plus,
@@ -16,7 +15,6 @@ import {
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "./providers";
 import { Brand } from "./brand/logo";
-import { useStartHref } from "./landing/reveal";
 export { Brand };
 import { Button } from "./ui/button";
 import {
@@ -49,14 +47,7 @@ export function Header({
   const [menu, setMenu] = useState(false);
   const app = (path: string) => appHref(path, appOrigin);
   const sky = tone === "sky";
-  const link = cn(
-    "hidden rounded-full px-3 py-1.5 text-sm font-medium transition-colors md:block",
-    sky
-      ? "text-white/90 hover:bg-white/15 hover:text-white"
-      : "text-muted-foreground hover:bg-sky-soft hover:text-foreground",
-  );
-  // Phones get the same links, and the session actions, in a sheet.
-  const menuLinks = [{ label: "github", href: GITHUB_URL, icon: GithubLogo }];
+  // Phones get session actions in a sheet.
   const menuActions = loading
     ? []
     : user
@@ -64,10 +55,7 @@ export function Header({
           { label: "dashboard", href: app("/dashboard") },
           { label: "new page", href: app("/editor/new"), primary: true },
         ]
-      : [
-          { label: "log in", href: app("/login") },
-          { label: "start writing", href: app("/signup"), primary: true },
-        ];
+      : [];
   return (
     <header
       className={cn(
@@ -84,18 +72,13 @@ export function Header({
           className={sky ? "text-white [&_svg]:text-ink" : undefined}
         />
         <nav className="flex items-center gap-1">
-          <a href={GITHUB_URL} className={cn(link, "items-center gap-1.5 md:flex")}>
-            <GithubLogo weight="fill" className="size-4" />
-            github
-          </a>
-          <span className="w-2" />
           {!loading &&
             (user ? (
               <>
                 <Button variant="outline" size="sm" asChild className="h-9">
                   <Link href={app("/dashboard")}>dashboard</Link>
                 </Button>
-                <Button variant="sun" size="sm" asChild className="ml-2 h-9">
+                <Button variant="cloud" size="sm" asChild className="ml-2 h-9">
                   <Link href={app("/editor/new")}>
                     <Plus weight="bold" />
                     new page
@@ -103,60 +86,52 @@ export function Header({
                 </Button>
               </>
             ) : (
-              <>
-                <Button variant="outline" size="sm" asChild className="h-9">
-                  <Link href={app("/login")}>log in</Link>
-                </Button>
-                <Button variant="sun" size="sm" asChild className="ml-2 hidden h-9 sm:inline-flex">
-                  <Link href={app("/signup")}>start writing</Link>
-                </Button>
-              </>
+              <Link
+                href={app("/login")}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-full px-2 text-[15px] font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-offset-2",
+                  sky
+                    ? "text-white focus-visible:ring-white/70 focus-visible:ring-offset-sky"
+                    : "text-sky-deep focus-visible:ring-sky/60 focus-visible:ring-offset-white",
+                )}
+              >
+                log in
+              </Link>
             ))}
-          <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger asChild>
-              <IconButton label="Open menu" className="ml-2 md:hidden">
-                <List weight="bold" />
-              </IconButton>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-72 gap-0 px-3 pb-5 pt-5">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <Brand href={app("/")} className="px-2" />
-              <nav aria-label="Site" className="mt-6 grid gap-1">
-                {menuLinks.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setMenu(false)}
-                    className="notched flex items-center gap-3 px-3 py-2.5 text-sm text-muted-foreground outline-none transition-colors hover:bg-sky-soft hover:text-foreground focus-visible:bg-sky-soft"
-                  >
-                    <item.icon weight="bold" aria-hidden="true" className="size-[18px]" />
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
-              {menuActions.length > 0 && (
-                <div className="mt-6 grid gap-2 px-1">
-                  {menuActions.map((item) => (
-                    <Button key={item.label} variant={item.primary ? "sun" : "outline"} asChild>
-                      <Link href={item.href} onClick={() => setMenu(false)}>
-                        {item.label}
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </SheetContent>
-          </Sheet>
+          {user && (
+            <Sheet open={menu} onOpenChange={setMenu}>
+              <SheetTrigger asChild>
+                <IconButton label="Open menu" className="ml-2 md:hidden">
+                  <List weight="bold" />
+                </IconButton>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-72 gap-0 px-3 pb-5 pt-5">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <Brand href={app("/")} className="px-2" />
+                {menuActions.length > 0 && (
+                  <div className="mt-6 grid gap-2 px-1">
+                    {menuActions.map((item) => (
+                      <Button
+                        key={item.label}
+                        variant={"primary" in item && item.primary ? "cloud" : "outline"}
+                        asChild
+                      >
+                        <Link href={item.href} onClick={() => setMenu(false)}>
+                          {item.label}
+                        </Link>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </SheetContent>
+            </Sheet>
+          )}
         </nav>
       </div>
     </header>
   );
 }
 const footerColumns = [
-  {
-    title: "product",
-    links: [{ label: "start writing", href: "/signup" }],
-  },
   {
     title: "resources",
     links: [
@@ -175,10 +150,9 @@ const footerColumns = [
   },
 ];
 export function Footer({ appOrigin }: { appOrigin?: string }) {
-  const start = useStartHref();
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.6fr_repeat(3,1fr)] md:px-8">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.6fr_repeat(2,1fr)] md:px-8">
         <div className="space-y-3">
           <Brand href={appHref("/", appOrigin)} />
           <p className="text-sm text-muted-foreground">
@@ -204,7 +178,7 @@ export function Footer({ appOrigin }: { appOrigin?: string }) {
                     </a>
                   ) : (
                     <Link
-                      href={appHref(item.href === "/signup" ? start : item.href, appOrigin)}
+                      href={appHref(item.href, appOrigin)}
                       className="transition-colors hover:text-foreground"
                     >
                       {item.label}

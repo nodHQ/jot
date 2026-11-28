@@ -1,11 +1,10 @@
 "use client";
-import Link from "next/link";
 import { GithubLogo } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Flyer, SkyScene } from "@/components/world/sky";
 import { critterKinds } from "@/components/world/critters";
 import { GITHUB_URL } from "@/lib/site";
-import { Reveal, useStartHref } from "./reveal";
+import { Reveal } from "./reveal";
 
 const flock = [
   "left-[6%] top-[18%]",
@@ -17,7 +16,6 @@ const flock = [
 ];
 
 export function Closing() {
-  const start = useStartHref();
   return (
     <SkyScene
       variant="hero"
@@ -41,9 +39,6 @@ export function Closing() {
           they just don&apos;t know it yet.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button size="lg" variant="sun" asChild>
-            <Link href={start}>start writing</Link>
-          </Button>
           <Button size="lg" variant="outline" asChild>
             <a href={GITHUB_URL}>
               <GithubLogo weight="fill" />

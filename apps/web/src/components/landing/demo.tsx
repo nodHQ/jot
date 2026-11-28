@@ -318,7 +318,8 @@ export const Preview = memo(function Preview({
             <motion.pre
               key={key}
               {...enter}
-              className="overflow-x-auto rounded-xl bg-[#f6f3ea] p-3.5 font-mono text-xs leading-relaxed text-[#3d3a30] shadow-[inset_0_0_0_1px_#ebe5d3] dark:bg-white/[0.06] dark:text-[#e8e3d6] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.08)]"
+              tabIndex={0}
+              className="overflow-x-auto rounded-xl bg-[#f6f3ea] p-3.5 font-mono text-xs leading-relaxed text-[#3d3a30] shadow-[inset_0_0_0_1px_#ebe5d3] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:bg-white/[0.06] dark:text-[#e8e3d6] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.08)]"
             >
               {block.text.split(keywords).map((part, n) =>
                 n % 2 ? (
@@ -547,7 +548,7 @@ export function Demo() {
           <Window title="jot">
             <div className="grid md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_290px]">
               {/* pages */}
-              <aside className="flex gap-2 overflow-x-auto border-b border-border bg-background/50 p-3 md:flex-col md:overflow-visible md:border-b-0 md:border-r">
+              <aside className="flex gap-2 overflow-x-auto border-b border-border bg-background/50 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-col md:overflow-visible md:border-b-0 md:border-r">
                 <div className="hidden h-9 items-center justify-end gap-1.5 md:flex">
                   <AnimatePresence initial={false} mode="popLayout">
                     {searching ? (
@@ -729,10 +730,12 @@ export function Demo() {
                 </div>
                 <div
                   ref={canvas}
+                  tabIndex={0}
+                  aria-label="Writing preview"
                   // A free canvas like the editor: the words sit on the dot grid, no page card.
                   // The theme colors the whole canvas, so dark reads as dark.
                   className={cn(
-                    "h-[420px] overflow-y-auto bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-[size:18px_18px] px-4 py-6 transition-colors md:h-[520px] md:px-8 md:py-10",
+                    "h-[420px] overflow-y-auto bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-[size:18px_18px] px-4 py-6 outline-none transition-colors [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky/50 [&::-webkit-scrollbar]:hidden md:h-[520px] md:px-8 md:py-10",
                     themes[theme],
                   )}
                 >
@@ -764,7 +767,7 @@ export function Demo() {
                           maxLength={DEMO_LIMIT}
                           onChange={(event) => write(event.target.value)}
                           placeholder={"# a title\n\nthen anything at all."}
-                          className="w-full resize-none rounded-lg bg-transparent py-2 font-mono text-[13px] leading-relaxed text-foreground outline-none focus-visible:shadow-[0_0_0_2px_var(--sky)]"
+                          className="w-full resize-none rounded-lg bg-transparent py-2 font-mono text-[13px] leading-relaxed text-foreground outline-none [scrollbar-width:none] focus-visible:shadow-[0_0_0_2px_var(--sky)] [&::-webkit-scrollbar]:hidden"
                         />
                       </label>
                     </figure>
@@ -791,7 +794,7 @@ export function Demo() {
                           }
                         }}
                         placeholder="type a line and press enter to add it"
-                        className="max-h-32 w-full resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground"
+                        className="max-h-32 w-full resize-none bg-transparent py-1.5 text-sm outline-none [scrollbar-width:none] placeholder:text-muted-foreground [&::-webkit-scrollbar]:hidden"
                       />
                     </label>
                     <motion.button

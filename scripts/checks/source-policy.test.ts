@@ -5,6 +5,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const policy = fileURLToPath(new URL("./source-policy.ts", import.meta.url));
+// Linked-worktree hooks export absolute Git paths. Fixtures must use their own repositories.
+const fixtureEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+);
 const temporary: string[] = [];
 afterEach(() => {
   for (const path of temporary.splice(0)) rmSync(path, { recursive: true, force: true });
@@ -12,16 +16,20 @@ afterEach(() => {
 function repository() {
   const path = mkdtempSync(join(tmpdir(), "jot-source-policy-"));
   temporary.push(path);
-  expect(Bun.spawnSync(["git", "init", "--quiet"], { cwd: path }).exitCode).toBe(0);
+  expect(Bun.spawnSync(["git", "init", "--quiet"], { cwd: path, env: fixtureEnv }).exitCode).toBe(
+    0,
+  );
   return path;
 }
 function check(path: string) {
-  return Bun.spawnSync([process.execPath, policy], { cwd: path });
+  return Bun.spawnSync([process.execPath, policy], { cwd: path, env: fixtureEnv });
 }
 test("working tree deletion and symlink target are not read as authored files", () => {
   const root = repository();
   writeFileSync(join(root, "removed.ts"), "export const removed = true;\n");
-  expect(Bun.spawnSync(["git", "add", "removed.ts"], { cwd: root }).exitCode).toBe(0);
+  expect(Bun.spawnSync(["git", "add", "removed.ts"], { cwd: root, env: fixtureEnv }).exitCode).toBe(
+    0,
+  );
   unlinkSync(join(root, "removed.ts"));
   const outside = mkdtempSync(join(tmpdir(), "jot-policy-private-"));
   temporary.push(outside);

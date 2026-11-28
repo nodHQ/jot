@@ -1,15 +1,13 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import {
-  Check,
   ClipboardText,
   Eye,
   FileMd,
   ImageSquare,
   Layout,
   MagnifyingGlass,
-  PaperPlaneTilt,
   RssSimple,
   UserPlus,
   type Icon,
@@ -150,89 +148,21 @@ function Landscape() {
 const notched =
   "[clip-path:polygon(0_6px,3px_6px,3px_3px,6px_3px,6px_0,calc(100%_-_6px)_0,calc(100%_-_6px)_3px,calc(100%_-_3px)_3px,calc(100%_-_3px)_6px,100%_6px,100%_calc(100%_-_6px),calc(100%_-_3px)_calc(100%_-_6px),calc(100%_-_3px)_calc(100%_-_3px),calc(100%_-_6px)_calc(100%_-_3px),calc(100%_-_6px)_100%,6px_100%,6px_calc(100%_-_3px),3px_calc(100%_-_3px),3px_calc(100%_-_6px),0_calc(100%_-_6px))]";
 
-function PasteKey() {
-  const [pasted, setPasted] = useState(false);
-  return (
-    <motion.button
-      type="button"
-      onClick={() => setPasted((on) => !on)}
-      whileTap={{ y: 3, boxShadow: "0 0 0 #000" }}
-      className="flex cursor-pointer items-center gap-2 bg-sun px-3.5 py-2 text-sm text-ink shadow-[0_4px_0_#d5a52c]"
-    >
-      <span className="font-mono">⌘V</span>
-      {pasted ? <span>headings kept.</span> : "paste"}
-    </motion.button>
-  );
-}
-
-const fonts = [
-  { name: "serif", className: "font-serif", line: "bg-[#ffd34d]" },
-  { name: "sans", className: "font-sans", line: "bg-[#9fdcff]" },
-  { name: "mono", className: "font-mono", line: "bg-[#c6b3ff]" },
-] as const;
-
-function Fonts() {
-  const [font, setFont] = useState<string>("sans");
-  return (
-    <div className="flex gap-2">
-      {fonts.map((item) => (
-        <button
-          key={item.name}
-          type="button"
-          aria-pressed={font === item.name}
-          onClick={() => setFont(item.name)}
-          className={cn(
-            "relative cursor-pointer bg-white px-3 pb-2 pt-1.5 text-xs transition-opacity",
-            item.className,
-            font === item.name ? "opacity-100" : "opacity-60 hover:opacity-100",
-          )}
-        >
-          {font === item.name && <Check weight="bold" className="mr-1 inline size-3" />}
-          {item.name}
-          <span className={cn("absolute inset-x-0 bottom-0 h-1", item.line)} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function PublishButton() {
-  const [live, setLive] = useState(false);
-  return (
-    <motion.button
-      type="button"
-      onClick={() => setLive((on) => !on)}
-      whileTap={{ scale: 0.97 }}
-      className="flex w-full cursor-pointer items-center gap-2 bg-white px-3 py-2.5 text-left text-xs"
-    >
-      {live ? (
-        <Check weight="bold" className="size-3.5 text-grass-3" />
-      ) : (
-        <PaperPlaneTilt weight="fill" className="size-3.5 text-sky" />
-      )}
-      {live ? <span>live as edition 1.</span> : "publish this page"}
-    </motion.button>
-  );
-}
-
-const stops: { title: string; body: string; stripe: string; extra: ReactNode }[] = [
+const stops: { title: string; body: string; stripe: string }[] = [
   {
     title: "paste it in",
     body: "paste from Google Docs, Word or the web. headings, lists and links come along.",
     stripe: "bg-[#bfe6ff]",
-    extra: <PasteKey />,
   },
   {
     title: "give it a look",
     body: "pick a font, an accent and a reading width. drag the cover, title and bio into place.",
     stripe: "bg-[#ffe98a]",
-    extra: <Fonts />,
   },
   {
     title: "publish it",
     body: "share it openly or keep it unlisted. keep editing; readers see the live page until you publish again.",
     stripe: "bg-[#ffc2d6]",
-    extra: <PublishButton />,
   },
 ];
 
@@ -252,17 +182,13 @@ export function HowItWorks() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.5, delay: i * 0.07 }}
-              className={cn(
-                "relative flex min-h-[290px] flex-col bg-foreground/[0.045] p-5 pb-8",
-                notched,
-              )}
+              className={cn("relative flex flex-col bg-foreground/[0.045] p-5 pb-8", notched)}
             >
               <span className="font-display text-4xl font-normal tracking-[-0.04em]">{i + 1}</span>
               <h3 className="mt-3 text-lg font-semibold tracking-[-0.02em]">{stop.title}</h3>
               <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {stop.body}
               </p>
-              <div className="mt-6">{stop.extra}</div>
               <span className={cn("absolute inset-x-1.5 bottom-1.5 h-1.5", stop.stripe)} />
             </motion.li>
           ))}
