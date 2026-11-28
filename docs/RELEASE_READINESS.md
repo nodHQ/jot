@@ -4,7 +4,7 @@ Reviewed on 27 November 2026 against `0b1f523` plus the local validation and doc
 
 ## Current decision
 
-The implemented writing and publishing app is suitable for a staging deployment. Public launch still requires the deployment and operational gates below. As of 28 November 2026, the selected setup is web, API and worker in one Railway project, initially using a free `*.up.railway.app` domain. Prefer `jot`, then `usejot`, subject to Railway name availability. Deployment and target-host acceptance are still pending; see [Railway deployment](RAILWAY.md).
+As of 28 November 2026, web, API and worker are deployed in one Railway project at [usejot.up.railway.app](https://usejot.up.railway.app). `jot.up.railway.app` was unavailable. All three services run in Singapore beside the existing Neon database/storage; API and worker have no public domain. The deployed source is `6dab8f5`, with passing [verification and container CI](https://github.com/toovinod/jot/actions/runs/46113689614) and live acceptance recorded in [Verification](VERIFICATION.md#railway-deployment-28-november-2026). Operational gates below remain before a broad public launch. See [Railway deployment](RAILWAY.md) for configuration.
 
 ## Feature verification
 
@@ -25,17 +25,17 @@ The bulk smoke used local disk and disabled provider keys. Real Resend and Neon 
 
 ## Work before public launch
 
-| Area                    | Remaining work                                                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Website and hosting     | Choose the public hostname and hosting platform. Configure DNS, HTTPS, production origin and secret storage. Run the same release checks on the target host.                           |
-| Database and uploads    | Use the intended Neon connections or another supported database/storage setup. Configure backups and retention, perform a restore rehearsal and verify least-privilege access.         |
-| Monitoring and rollout  | Alert on health failures, queue age, failed jobs and provider errors. Rehearse worker restart, graceful shutdown and schema-compatible rollback.                                       |
-| Email operations        | Complete bounce/complaint reconciliation and suppression before broad newsletter sending. These provider webhooks are not implemented in the application.                              |
-| Abuse and support       | Establish an instance support/security contact, reporting and site-wide moderation. Author-level comment blocking does not provide instance administration.                            |
-| Traffic protection      | Configure ingress limits. API limits are per process; replicas require shared or perimeter enforcement.                                                                                |
-| Browser acceptance      | Repeat the core flow on physical iOS/Android devices and the chosen production hostname. Finish real clipboard/file-chooser and assistive-technology acceptance checks.                |
-| Optional AI             | Keep disabled unless a live model request, failure handling and spending controls have been checked with the intended API account.                                                     |
-| Optional author domains | Keep disabled unless real DNS ownership, TLS issuance and reader flows have been verified on the public ingress. Mocked DNS/database verification does not prove certificate issuance. |
+| Area                    | Remaining work                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Website and hosting     | Railway hosting, free hostname, HTTPS, production origin, secret variables and live core-flow acceptance are complete. Monitor trial credit and arrange ongoing hosting before it expires. |
+| Database and uploads    | Use the intended Neon connections or another supported database/storage setup. Configure backups and retention, perform a restore rehearsal and verify least-privilege access.             |
+| Monitoring and rollout  | Alert on health failures, queue age, failed jobs and provider errors. Rehearse worker restart, graceful shutdown and schema-compatible rollback.                                           |
+| Email operations        | Complete bounce/complaint reconciliation and suppression before broad newsletter sending. These provider webhooks are not implemented in the application.                                  |
+| Abuse and support       | Establish an instance support/security contact, reporting and site-wide moderation. Author-level comment blocking does not provide instance administration.                                |
+| Traffic protection      | Configure ingress limits. API limits are per process; replicas require shared or perimeter enforcement.                                                                                    |
+| Browser acceptance      | Repeat the core flow on physical iOS/Android devices and the chosen production hostname. Finish real clipboard/file-chooser and assistive-technology acceptance checks.                    |
+| Optional AI             | Keep disabled unless a live model request, failure handling and spending controls have been checked with the intended API account.                                                         |
+| Optional author domains | Keep disabled unless real DNS ownership, TLS issuance and reader flows have been verified on the public ingress. Mocked DNS/database verification does not prove certificate issuance.     |
 
 ## UI and product follow-up
 

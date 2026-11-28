@@ -2,6 +2,8 @@
 
 Run web, API and the continuous worker in one Railway project/environment. Keep the existing Neon database/object storage and Resend account. Only web needs public networking; a free `*.up.railway.app` address is sufficient, subject to name availability. No Vercel deployment is required.
 
+The initial instance is [usejot.up.railway.app](https://usejot.up.railway.app), deployed in Singapore on 28 November 2026. The deployed revision and live acceptance evidence are recorded in [Verification](VERIFICATION.md#railway-deployment-28-november-2026).
+
 ## Service settings
 
 Connect every service to this repository's `main` branch, with the repository root as build context. Select the Dockerfile builder and clear automatically detected Bun build/start commands for the Go workspaces.

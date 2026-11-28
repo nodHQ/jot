@@ -1,6 +1,21 @@
-# Local verification
+# Verification
 
 This page records checks against specific revisions and environments. For the steps to verify a new deployment, see [Operations](OPERATIONS.md#release-gates).
+
+## Railway deployment, 28 November 2026
+
+Deployed source `6dab8f5d432ca790db63d83b74a083163138068f` at [usejot.up.railway.app](https://usejot.up.railway.app). Web, Go API and continuous worker report healthy in one Railway project, with Singapore selected beside Neon. Only web exposes a public HTTP domain. API migrations completed successfully. Resend uses the existing verified sender domain.
+
+- [CI run 46113689614](https://github.com/toovinod/jot/actions/runs/46113689614) passed both `verify` and `containers`: formatting, source policy, TypeScript, Go vet, frontend/tooling/backend/database tests, Go race tests, production builds, source HTTP integration and container/Caddy smoke. Metadata tests now isolate their origin environment instead of assuming CI leaves it unset.
+- Live checks used only newly created disposable accounts and their posts in the hosted database. Existing accounts/content were not modified. Signup, login/logout, Secure/HttpOnly/SameSite cookies, anonymous access rejection and invalid-origin rejection passed through the public HTTPS frontend.
+- Draft saves, stale revision rejection, draft privacy, revocable sharing links, publishing and public HTML, published-versus-draft separation, likes, bookmarks, comment create/delete, edition history/restore, RSS, author RSS and sitemap passed.
+- A generated PNG uploaded to the actual Neon bucket and returned identical bytes through anonymous HTTPS retrieval. ZIP export was downloaded, validated as a ZIP archive and inspected for the expected Markdown.
+- Actual Railway worker jobs sent verification, subscription confirmation, newsletter and password-reset email to the owner's Gmail inbox (including test aliases). Resend reported all eight test messages delivered. Queued tokens were read only for the disposable accounts to exercise confirmation/reset links; Gmail UI was not automated. Reset rejected token replay and the old password/session; the new password logged in. One-click unsubscribe passed.
+- A post scheduled through the public API was published by the independently running worker on its normal one-minute pass, and its public response matched the saved title. All disposable accounts and their content were removed after testing.
+- Forged `X-Real-IP`/`X-Forwarded-For` values did not create additional anonymous view keys. The stored HMAC was independently compared with the actual edge client address from Railway HTTP logs and matched; neither the address nor the secret was disclosed. Restricted private-peer trust and `X-Real-IP` mode are configured on API.
+- Browser acceptance checked the deployed signup/login screens and a real published reader page. The reader rendered at desktop size and a 375 by 812 mobile viewport without horizontal page overflow; mobile navigation was exercised and the viewport restored.
+
+AI remains disabled because its provider key is absent. Author custom domains remain disabled pending separate DNS/TLS acceptance. This pass does not cover load testing, physical mobile devices, a complete accessibility audit, backup restoration, alert delivery or bounce/complaint suppression. See the remaining [release gates](RELEASE_READINESS.md#work-before-public-launch). A free Railway hostname does not provide indefinite free container hosting; monitor trial credit and billing.
 
 ## Release readiness pass, 27 November 2026
 
