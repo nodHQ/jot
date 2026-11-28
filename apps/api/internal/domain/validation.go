@@ -195,7 +195,7 @@ func validateNode(n Node, depth int, count, size *int) error {
 			if v != nil && (!ok || len(s) > 2000) {
 				return errors.New("Invalid link")
 			}
-			if m.Type != "link" || !oneOf(k, "href", "target", "rel", "class") {
+			if m.Type != "link" || !oneOf(k, "href", "target", "rel", "class", "title") {
 				return errors.New("Unsupported mark attribute")
 			}
 			if k == "href" && !IsSafeURL(s, false) {

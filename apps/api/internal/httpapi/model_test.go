@@ -19,7 +19,7 @@ func TestDocumentValidation(t *testing.T) {
 		name, raw string
 		valid     bool
 	}{
-		{"rich content", `{"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Hello"}]},{"type":"image","attrs":{"src":"/media/abc.png","alt":null,"title":null}},{"type":"paragraph","content":[{"type":"text","text":"Link","marks":[{"type":"link","attrs":{"href":"https://example.com","target":"_blank","rel":"noopener","class":null}}]}]}]}`, true},
+		{"rich content", `{"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Hello"}]},{"type":"image","attrs":{"src":"/media/abc.png","alt":null,"title":null}},{"type":"paragraph","content":[{"type":"text","text":"Link","marks":[{"type":"link","attrs":{"href":"https://example.com","target":"_blank","rel":"noopener","class":null,"title":null}}]}]}]}`, true},
 		{"script link", `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]}`, false},
 		{"attribute type", `{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":5}}]}`, false},
 		{"nested document", `{"type":"doc","content":[{"type":"doc"}]}`, false},

@@ -33,6 +33,49 @@ func TestTiptapImageDimensions(t *testing.T) {
 	}
 }
 
+func TestTiptapLinkAttributes(t *testing.T) {
+	cases := []struct {
+		name  string
+		attrs map[string]any
+		valid bool
+	}{
+		{"extension defaults", map[string]any{"title": nil}, true},
+		{"pasted tooltip", map[string]any{"title": "Read more"}, true},
+		{"empty tooltip", map[string]any{"title": ""}, true},
+		{"maximum tooltip", map[string]any{"title": strings.Repeat("a", 2000)}, true},
+		{"oversized tooltip", map[string]any{"title": strings.Repeat("a", 2001)}, false},
+		{"numeric tooltip", map[string]any{"title": 42}, false},
+		{"object tooltip", map[string]any{"title": map[string]any{"text": "Read more"}}, false},
+		{"NUL tooltip", map[string]any{"title": "read\x00more"}, false},
+		{"unknown attribute", map[string]any{"title": nil, "onclick": "alert(1)"}, false},
+		{"unsafe URL", map[string]any{"title": nil, "href": "javascript:alert(1)"}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			attrs := map[string]any{
+				"href": "https://example.com/article", "target": "_blank",
+				"rel": "noopener noreferrer nofollow", "class": nil,
+			}
+			for key, value := range tc.attrs {
+				attrs[key] = value
+			}
+			snapshot := EmptySnapshot()
+			snapshot.Title = "Linked article"
+			snapshot.Slug = "linked-article"
+			snapshot.Content.Content[0].Content = []Node{{
+				Type: "text", Text: "external link",
+				Marks: []Mark{{Type: "link", Attrs: attrs}},
+			}}
+			for _, publish := range []bool{false, true} {
+				err := ValidateSnapshot(snapshot, publish)
+				if (err == nil) != tc.valid {
+					t.Fatalf("publish=%v valid=%v error=%v", publish, tc.valid, err)
+				}
+			}
+		})
+	}
+}
+
 func TestNULRejectedWithoutRejectingEscapedCodeExamples(t *testing.T) {
 	s := EmptySnapshot()
 	s.Title = "NUL\x00title"
