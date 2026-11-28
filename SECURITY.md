@@ -8,4 +8,4 @@ Include the affected revision, the expected and observed behavior, and any relev
 
 Use HTTPS with the exact public `APP_ORIGIN` and keep the API and database behind the public ingress. Store provider credentials on the server. Uploaded images are public assets, even when attached to drafts. Draft share links should be treated like credentials because anyone with a valid link can read the draft until the link is revoked.
 
-Before public hosting, establish a private reporting channel for your instance. Review the [release gates](docs/OPERATIONS.md#release-gates) for rate limiting, account recovery, abuse handling, and provider validation.
+Before public hosting, establish a private reporting channel for your instance.

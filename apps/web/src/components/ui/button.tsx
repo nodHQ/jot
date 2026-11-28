@@ -13,6 +13,7 @@ const buttonVariants = cva(
       variant: {
         default: `bg-ink text-white shadow-[0_4px_0_#000] active:shadow-[0_1px_0_#000] ${press}`,
         sky: `bg-sky text-white shadow-[0_4px_0_var(--sky-deep)] active:shadow-[0_1px_0_var(--sky-deep)] ${press}`,
+        sun: `bg-sun text-ink shadow-[0_4px_0_#d5a52c] hover:bg-[#ffdf78] active:shadow-[0_1px_0_#d5a52c] ${press}`,
         outline: `bg-white text-ink shadow-[0_0_0_1px_var(--border),0_3px_0_var(--border)] hover:bg-sky-soft/40 active:shadow-[0_0_0_1px_var(--border),0_1px_0_var(--border)] ${press}`,
         destructive: `bg-destructive text-white shadow-[0_4px_0_#9b1c26] active:shadow-[0_1px_0_#9b1c26] ${press}`,
         ghost: "text-foreground transition-colors hover:bg-sky-soft active:bg-sky-soft/70",

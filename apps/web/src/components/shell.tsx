@@ -7,11 +7,9 @@ import {
   DotsThree,
   GearSix,
   GithubLogo,
-  HardDrives,
   List,
   PencilSimpleLine,
   Plus,
-  Question,
   SignOut,
   UserCircle,
 } from "@phosphor-icons/react";
@@ -58,16 +56,7 @@ export function Header({
       : "text-muted-foreground hover:bg-sky-soft hover:text-foreground",
   );
   // Phones get the same links, and the session actions, in a sheet.
-  const menuLinks = [
-    { label: "discover", href: app("/discover"), icon: Compass },
-    ...(user
-      ? []
-      : [
-          { label: "how it works", href: app("/#how"), icon: Question },
-          { label: "self-host", href: docLinks.selfHost, icon: HardDrives },
-        ]),
-    { label: "github", href: GITHUB_URL, icon: GithubLogo },
-  ];
+  const menuLinks = [{ label: "github", href: GITHUB_URL, icon: GithubLogo }];
   const menuActions = loading
     ? []
     : user
@@ -95,19 +84,6 @@ export function Header({
           className={sky ? "text-white [&_svg]:text-ink" : undefined}
         />
         <nav className="flex items-center gap-1">
-          <Link href={app("/discover")} className={link}>
-            discover
-          </Link>
-          {!user && (
-            <>
-              <Link href={app("/#how")} className={link}>
-                how it works
-              </Link>
-              <a href={docLinks.selfHost} className={link}>
-                self-host
-              </a>
-            </>
-          )}
           <a href={GITHUB_URL} className={cn(link, "items-center gap-1.5 md:flex")}>
             <GithubLogo weight="fill" className="size-4" />
             github
@@ -119,7 +95,7 @@ export function Header({
                 <Button variant="outline" size="sm" asChild className="h-9">
                   <Link href={app("/dashboard")}>dashboard</Link>
                 </Button>
-                <Button variant="default" size="sm" asChild className="ml-2 h-9">
+                <Button variant="sun" size="sm" asChild className="ml-2 h-9">
                   <Link href={app("/editor/new")}>
                     <Plus weight="bold" />
                     new page
@@ -131,12 +107,7 @@ export function Header({
                 <Button variant="outline" size="sm" asChild className="h-9">
                   <Link href={app("/login")}>log in</Link>
                 </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  asChild
-                  className="ml-2 hidden h-9 sm:inline-flex"
-                >
+                <Button variant="sun" size="sm" asChild className="ml-2 hidden h-9 sm:inline-flex">
                   <Link href={app("/signup")}>start writing</Link>
                 </Button>
               </>
@@ -166,7 +137,7 @@ export function Header({
               {menuActions.length > 0 && (
                 <div className="mt-6 grid gap-2 px-1">
                   {menuActions.map((item) => (
-                    <Button key={item.label} variant={item.primary ? "default" : "outline"} asChild>
+                    <Button key={item.label} variant={item.primary ? "sun" : "outline"} asChild>
                       <Link href={item.href} onClick={() => setMenu(false)}>
                         {item.label}
                       </Link>
@@ -184,17 +155,11 @@ export function Header({
 const footerColumns = [
   {
     title: "product",
-    links: [
-      { label: "discover", href: "/discover" },
-      { label: "how it works", href: "/#how" },
-      { label: "start writing", href: "/signup" },
-    ],
+    links: [{ label: "start writing", href: "/signup" }],
   },
   {
     title: "resources",
     links: [
-      { label: "self-hosting", href: docLinks.selfHost },
-      { label: "API", href: docLinks.api },
       { label: "github", href: GITHUB_URL },
       { label: "contributing", href: docLinks.contributing },
     ],

@@ -298,9 +298,9 @@ describe("pages", () => {
       const html = renderToStaticMarkup(
         await Profile({ params: Promise.resolve({ handle: "@harper" }) }),
       );
-      expect(html).toContain('href="https://jot.example/discover"');
+      expect(html).toContain('href="https://jot.example/signup"');
       expect(html).toContain('href="https://jot.example/privacy"');
-      expect(html).not.toContain('href="/discover"');
+      expect(html).not.toContain('href="/signup"');
     } finally {
       requestHeaders = new Headers();
       if (env === undefined) delete process.env.APP_ORIGIN;

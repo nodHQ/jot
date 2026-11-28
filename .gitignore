@@ -14,5 +14,5 @@ coverage/
 .DS_Store
 .neon
 
-# Local design notes
-docs/superpowers/
+# Local documentation
+/docs/

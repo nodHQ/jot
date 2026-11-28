@@ -157,7 +157,7 @@ function PasteKey() {
       type="button"
       onClick={() => setPasted((on) => !on)}
       whileTap={{ y: 3, boxShadow: "0 0 0 #000" }}
-      className="flex cursor-pointer items-center gap-2 bg-ink px-3.5 py-2 text-sm text-white shadow-[0_4px_0_#000]"
+      className="flex cursor-pointer items-center gap-2 bg-sun px-3.5 py-2 text-sm text-ink shadow-[0_4px_0_#d5a52c]"
     >
       <span className="font-mono">⌘V</span>
       {pasted ? <span>headings kept.</span> : "paste"}

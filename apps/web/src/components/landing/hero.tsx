@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Flyer, SkyScene } from "@/components/world/sky";
+import { SkyScene } from "@/components/world/sky";
 import { useStartHref } from "./reveal";
 
 const rise = (delay: number) => ({
@@ -14,26 +14,7 @@ const rise = (delay: number) => ({
 export function Hero() {
   const start = useStartHref();
   return (
-    <SkyScene
-      variant="hero"
-      className="min-h-[720px] md:min-h-[800px]"
-      decor={
-        <>
-          <Flyer
-            kind="page"
-            tag="⌘V from Google Docs"
-            className="left-[5%] top-[44%] hidden md:flex"
-          />
-          <Flyer
-            kind="book"
-            tag="import notes.md"
-            className="right-[6%] top-[26%] hidden md:flex"
-            delay={-2.2}
-            size="size-8"
-          />
-        </>
-      }
-    >
+    <SkyScene variant="hero" className="min-h-[720px] md:min-h-[800px]">
       <div className="relative mx-auto max-w-5xl px-4 pt-32 text-center md:pt-36">
         <motion.p
           {...rise(0)}
@@ -58,7 +39,7 @@ export function Hero() {
           blog to set up first.
         </motion.p>
         <motion.div {...rise(0.24)} className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button size="lg" asChild>
+          <Button size="lg" variant="sun" asChild>
             <Link href={start}>start writing</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>

@@ -86,9 +86,6 @@ test("on phones the header menu holds the hidden links and the signed-out action
   await act(async () => trigger.click());
   expect(dialog()).not.toBeNull();
   expect(links()).toEqual([
-    ["discover", "/discover"],
-    ["how it works", "/#how"],
-    ["self-host", expect.stringContaining("OPERATIONS.md")],
     ["github", expect.stringContaining("github.com")],
     ["log in", "/login"],
     ["start writing", "/signup"],
@@ -111,7 +108,7 @@ test("signed in, the menu offers the dashboard and a new page; on a custom domai
   await act(async () =>
     (container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement).click(),
   );
-  expect(links().map(([label]) => label)).toEqual(["discover", "github", "dashboard", "new page"]);
+  expect(links().map(([label]) => label)).toEqual(["github", "dashboard", "new page"]);
   await act(async () => root!.unmount());
   root = null;
 
@@ -120,7 +117,6 @@ test("signed in, the menu offers the dashboard and a new page; on a custom domai
   await act(async () =>
     (container.querySelector('button[aria-label="Open menu"]') as HTMLButtonElement).click(),
   );
-  expect(links()).toContainEqual(["discover", "https://jot.example/discover"]);
   expect(links()).toContainEqual(["log in", "https://jot.example/login"]);
   expect(links()).toContainEqual(["start writing", "https://jot.example/signup"]);
 });

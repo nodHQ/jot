@@ -41,7 +41,7 @@ export function Closing() {
           they just don&apos;t know it yet.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button size="lg" asChild>
+          <Button size="lg" variant="sun" asChild>
             <Link href={start}>start writing</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>

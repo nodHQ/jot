@@ -1,7 +1,5 @@
 # Contributing
 
-The [architecture guide](docs/ARCHITECTURE.md) maps project responsibilities. The [API reference](docs/API.md) describes the request, response, and document formats.
-
 Use [GitHub Issues](https://github.com/toovinod/jot/issues) for bugs and feature requests. Include the Jot revision, how you ran it, and what you expected to happen. Keep real writing, account details, subscriber addresses, logs containing secrets, and `.env` files out of issues and commits. Follow [Security](SECURITY.md) for vulnerabilities.
 
 ## Develop from source
@@ -17,8 +15,6 @@ bun run dev
 ```
 
 If you already created `.env` for the Docker preview, keep it and stop the preview before starting source development. Edit the local database URL in `.env` if you changed the database port or credentials. The web app runs at [localhost:3000](http://localhost:3000), the API at port 8080, and the local PostgreSQL at port 5433 by default. Turbo starts the worker alongside the web and API. Run `bun run worker` to start the worker on its own and `bun run db:down` to stop the development database while keeping its volume.
-
-For sample content, follow the [demo fixtures guide](docs/OPERATIONS.md#demo-fixtures).
 
 ## Checks
 
@@ -39,12 +35,12 @@ cd apps/api
 go test -race ./...
 ```
 
-Export `JOT_TEST_DATABASE_URL` before using `go test` directly. For cross-service changes, run the [HTTP smoke test](docs/OPERATIONS.md#verification) against a disposable stack with web, API, and worker running. It creates accounts and writes content. Use `bun run check:containers` for Compose changes.
+Export `JOT_TEST_DATABASE_URL` before using `go test` directly. For cross-service changes, run `bun run test:integration` against a disposable stack with web, API, and worker running. It creates accounts and writes content. Use `bun run check:containers` for Compose changes.
 
 ## Pull requests
 
 - Explain the user-visible change, how you tested it, and any relevant test limits.
-- Update the Go handlers, TypeScript contracts, and API docs together when changing a request or response shape.
+- Update the Go handlers and TypeScript contracts together when changing a request or response shape.
 - For database changes, check upgrades from existing data and document backup or rollback implications.
 - For UI changes, check the affected flows at desktop and mobile widths, including keyboard navigation.
 
