@@ -875,6 +875,83 @@ try {
     );
   });
 
+  await step("reader library, private lists, follows, and narration fallback", async () => {
+    await request("reader", "/api/me/reading/actions", "PUT", {
+      kind: "author",
+      target: users.author.username,
+      active: true,
+    });
+    const feed = await request<{ posts: PostSummary[] }>("reader", "/api/posts?sort=following");
+    assert.ok(feed.data.posts.some((p) => p.id === essay.id));
+    assert.equal(feed.response.headers.get("cache-control"), "no-store");
+    await request("reader", "/api/me/history", "PUT", { postId: essay.id, progress: 0.4 });
+    assert.equal((await request("reader", `/api/me/history?postId=${essay.id}`)).data.progress, 0);
+    await request("reader", "/api/me/reading", "PUT", { historyEnabled: true });
+    await request("reader", "/api/me/history", "PUT", { postId: essay.id, progress: 0.4 });
+    assert.equal(
+      (await request("reader", `/api/me/history?postId=${essay.id}`)).data.progress,
+      0.4,
+    );
+    await request("reader", "/api/me/history", "DELETE");
+    const list = (
+      await request(
+        "reader",
+        "/api/lists",
+        "POST",
+        { name: "Smoke library", description: "Private notes", public: false },
+        201,
+      )
+    ).data;
+    await request("reader", `/api/lists/${list.id}/items`, "PUT", {
+      postId: essay.id,
+      note: "Keep this passage",
+      position: 1,
+    });
+    await request("anonymous", `/api/lists/${list.id}`, "GET", undefined, 404);
+    await request("friend", `/api/lists/${list.id}`, "GET", undefined, 404);
+    assert.equal(
+      (await request("reader", `/api/lists/${list.id}`)).data.notes[essay.id],
+      "Keep this passage",
+    );
+    await request("reader", `/api/posts/${essay.id}/appreciation`, "PUT", { amount: 12 });
+    await request("reader", `/api/posts/${essay.id}/appreciation`, "PUT", { amount: 12 });
+    assert.equal(
+      (await request("reader", `/api/posts/${essay.id}/engagement`)).data.appreciation,
+      12,
+    );
+    assert.equal(
+      (await request("anonymous", `/api/posts/${essay.id}/narration`, "POST")).data.status,
+      "browser",
+    );
+    await request("reader", "/api/import", "POST", { url: "https://127.0.0.1/private" }, 400);
+  });
+  await step("private draft snapshots and new analytics", async () => {
+    const current = (await request<Post>("author", `/api/posts/${essay.id}`)).data;
+    await request(
+      "author",
+      `/api/posts/${essay.id}/draft-history`,
+      "POST",
+      { name: "Smoke checkpoint", revision: current.revision },
+      201,
+    );
+    assert.ok(
+      (await request("author", `/api/posts/${essay.id}/draft-history`)).data.items.some(
+        (x: { name: string }) => x.name === "Smoke checkpoint",
+      ),
+    );
+    await request("reader", `/api/posts/${essay.id}/draft-history`, "GET", undefined, 404);
+    await request(
+      "reader",
+      `/api/posts/${essay.id}/read`,
+      "POST",
+      { activeSeconds: 30, referrer: "https://example.com/secret?q=private" },
+      204,
+    );
+    const report = (await request("author", "/api/me/analytics")).data;
+    assert.ok(report.days.some((x: { reads: number }) => x.reads > 0));
+    assert.ok(!JSON.stringify(report).includes("secret"));
+  });
+
   await step("export zip", async () => {
     const exported = await fetch(`${base}/api/me/export`, {
       headers: { Cookie: actors.author.cookie },

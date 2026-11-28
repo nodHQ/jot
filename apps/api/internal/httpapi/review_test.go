@@ -541,7 +541,7 @@ func TestExportNamesStayUniqueWhenSlugsCollideWithSuffixes(t *testing.T) {
 		}
 		seen[f.Name] = true
 	}
-	if len(seen) != 5 {
+	if len(seen) != 6 {
 		t.Fatalf("export files %v", seen)
 	}
 }

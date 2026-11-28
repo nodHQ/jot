@@ -15,4 +15,8 @@ coverage/
 .neon
 
 # Local documentation
-/docs/
+/docs/*
+!/docs/parity/
+
+# Isolated browser QA build
+.next-parity/

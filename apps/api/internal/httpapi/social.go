@@ -60,8 +60,15 @@ func (s *Server) engagement(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	var appreciation int
+	if logged {
+		if e = s.DB.QueryRow(r.Context(), `SELECT COALESCE((SELECT amount FROM likes WHERE post_id=$1 AND user_id=$2),0)`, id, u.ID).Scan(&appreciation); e != nil {
+			writeInternalError(w, e)
+			return
+		}
+	}
 	var likes int
-	if e = s.DB.QueryRow(r.Context(), `SELECT count(*) FROM likes WHERE post_id=$1`, id).Scan(&likes); e != nil {
+	if e = s.DB.QueryRow(r.Context(), `SELECT COALESCE(sum(amount),0) FROM likes WHERE post_id=$1`, id).Scan(&likes); e != nil {
 		writeInternalError(w, e)
 		return
 	}
@@ -84,7 +91,7 @@ func (s *Server) engagement(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	comments = append(comments, replies...)
-	writeJSON(w, 200, map[string]any{"liked": liked, "bookmarked": bookmarked, "likes": likes, "comments": comments, "commentsOff": off})
+	writeJSON(w, 200, map[string]any{"liked": liked, "appreciation": appreciation, "bookmarked": bookmarked, "likes": likes, "comments": comments, "commentsOff": off})
 }
 func (s *Server) comments(r *http.Request, query string, arg any) ([]domain.Comment, error) {
 	rows, e := s.DB.Query(r.Context(), query, arg)
@@ -334,6 +341,44 @@ func (s *Server) unblockReader(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, e := s.DB.Exec(r.Context(), `DELETE FROM comment_blocks WHERE author_id=$1 AND blocked_user_id=$2`, u.ID, id); e != nil {
+		writeInternalError(w, e)
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+// Set an absolute count so retrying a request never adds accidental appreciation.
+func (s *Server) appreciate(w http.ResponseWriter, r *http.Request) {
+	u, ok := requireUser(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		Amount int `json:"amount"`
+	}
+	if !decodeJSONBody(w, r, &in) {
+		return
+	}
+	if in.Amount < 0 || in.Amount > 50 {
+		writeError(w, 400, "Choose between 0 and 50 appreciations", "validation")
+		return
+	}
+	id := chi.URLParam(r, "id")
+	exists, e := s.publishedExists(r, id)
+	if e != nil {
+		writeInternalError(w, e)
+		return
+	}
+	if !exists {
+		notFound(w)
+		return
+	}
+	if in.Amount == 0 {
+		_, e = s.DB.Exec(r.Context(), `DELETE FROM likes WHERE post_id=$1 AND user_id=$2`, id, u.ID)
+	} else {
+		_, e = s.DB.Exec(r.Context(), `INSERT INTO likes(post_id,user_id,amount) SELECT id,$2,$3 FROM posts WHERE id=$1 AND published IS NOT NULL ON CONFLICT(post_id,user_id) DO UPDATE SET amount=excluded.amount`, id, u.ID, in.Amount)
+	}
+	if e != nil {
 		writeInternalError(w, e)
 		return
 	}

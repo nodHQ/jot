@@ -1,4 +1,5 @@
 "use client";
+import { AddToList } from "./add-to-list";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -308,6 +309,28 @@ function EngagementContent({ post, appPostUrl }: { post: Post; appPostUrl?: stri
                 />
                 {data.bookmarked ? "saved" : "save for later"}
               </Button>
+              <Button
+                variant="tertiary"
+                disabled={busy || loading || (data.appreciation ?? (data.liked ? 1 : 0)) >= 50}
+                onClick={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    await api(`/posts/${post.id}/appreciation`, {
+                      method: "PUT",
+                      body: send({ amount: (data.appreciation ?? (data.liked ? 1 : 0)) + 1 }),
+                    });
+                    await refresh();
+                  } catch (e) {
+                    setError(friendlyError(e, { auto: false }).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                +1 appreciation ({data.appreciation ?? (data.liked ? 1 : 0)}/50)
+              </Button>
+              <AddToList postId={post.id} />
             </>
           ) : (
             <span className="inline-flex h-10 items-center gap-2 px-4 text-sm font-medium">

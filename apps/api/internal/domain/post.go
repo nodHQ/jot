@@ -16,15 +16,23 @@ func (t Tags) MarshalJSON() ([]byte, error) {
 }
 
 type Snapshot struct {
-	Title       string     `json:"title"`
-	Subtitle    string     `json:"subtitle"`
-	Slug        string     `json:"slug"`
-	Cover       string     `json:"cover"`
-	Content     Node       `json:"content"`
-	Appearance  Appearance `json:"appearance"`
-	Visibility  string     `json:"visibility"`
-	Tags        Tags       `json:"tags"`
-	CommentsOff bool       `json:"commentsOff,omitempty"`
+	SEOTitle          string     `json:"seoTitle,omitempty"`
+	SEODescription    string     `json:"seoDescription,omitempty"`
+	SocialTitle       string     `json:"socialTitle,omitempty"`
+	SocialDescription string     `json:"socialDescription,omitempty"`
+	CanonicalURL      string     `json:"canonicalUrl,omitempty"`
+	License           string     `json:"license,omitempty"`
+	Footer            string     `json:"footer,omitempty"`
+	HideSubscribe     bool       `json:"hideSubscribe,omitempty"`
+	Title             string     `json:"title"`
+	Subtitle          string     `json:"subtitle"`
+	Slug              string     `json:"slug"`
+	Cover             string     `json:"cover"`
+	Content           Node       `json:"content"`
+	Appearance        Appearance `json:"appearance"`
+	Visibility        string     `json:"visibility"`
+	Tags              Tags       `json:"tags"`
+	CommentsOff       bool       `json:"commentsOff,omitempty"`
 }
 type Post struct {
 	Snapshot

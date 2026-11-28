@@ -4,13 +4,25 @@ export type RecoverableDraft = { snapshot: Snapshot; baseRevision: number; saved
 export function sameDraftSnapshot(left: Snapshot, right: Snapshot): boolean {
   const canonical = (value: Snapshot) =>
     JSON.stringify(value, (_key, child) =>
-      child && typeof child === "object" && !Array.isArray(child)
-        ? Object.fromEntries(
-            Object.keys(child)
-              .sort()
-              .map((key) => [key, child[key]]),
-          )
-        : child,
+      [
+        "seoTitle",
+        "seoDescription",
+        "socialTitle",
+        "socialDescription",
+        "canonicalUrl",
+        "license",
+        "footer",
+        "hideSubscribe",
+      ].includes(_key) &&
+      (child === "" || child === false)
+        ? undefined
+        : child && typeof child === "object" && !Array.isArray(child)
+          ? Object.fromEntries(
+              Object.keys(child)
+                .sort()
+                .map((key) => [key, child[key]]),
+            )
+          : child,
     );
   return canonical(left) === canonical(right);
 }

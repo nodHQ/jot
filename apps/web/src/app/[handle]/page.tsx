@@ -1,3 +1,4 @@
+import { ReaderAction } from "@/components/reader-action";
 import type { PostSummary, User } from "@jot/contracts";
 import { notFound } from "next/navigation";
 import { normalizePublicUsername } from "@/lib/public-route";
@@ -36,7 +37,14 @@ export default async function Profile({ params }: { params: Promise<{ handle: st
             </span>
           }
           subtitle={author.bio || undefined}
-          actions={<ProfileSubscriptionAction username={author.username} appOrigin={appOrigin} />}
+          actions={
+            <div className="flex gap-2">
+              <ProfileSubscriptionAction username={author.username} appOrigin={appOrigin} />
+              {!appOrigin && (
+                <ReaderAction kind="author" target={author.username} label="follow author" />
+              )}
+            </div>
+          }
         />
         <PageBody>
           <ProfilePosts

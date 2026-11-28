@@ -51,6 +51,23 @@ func IsSafeURL(s string, image bool) bool {
 	return oneOf(u.Scheme, "https", "http", "mailto")
 }
 func ValidateSnapshot(s Snapshot, publish bool) error {
+	for _, field := range []struct {
+		value string
+		max   int
+	}{{s.SEOTitle, 200}, {s.SocialTitle, 200}, {s.SEODescription, 500}, {s.SocialDescription, 500}, {s.Footer, 4000}} {
+		if !ValidText(field.value) || utf8.RuneCountInString(field.value) > field.max {
+			return errors.New("Invalid publishing metadata")
+		}
+	}
+	if s.CanonicalURL != "" {
+		u, e := url.Parse(s.CanonicalURL)
+		if e != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || len(s.CanonicalURL) > 2000 {
+			return errors.New("Canonical source must be an HTTPS URL")
+		}
+	}
+	if !oneOf(s.License, "", "all-rights-reserved", "CC-BY-4.0", "CC-BY-SA-4.0", "CC0-1.0") {
+		return errors.New("Unsupported content license")
+	}
 	if !ValidText(s.Title) || !ValidText(s.Subtitle) {
 		return errors.New("Text cannot contain the NUL character")
 	}

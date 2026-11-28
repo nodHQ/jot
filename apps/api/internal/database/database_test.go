@@ -10,6 +10,7 @@ import (
 	"testing/fstest"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jot-project/jot/apps/api/internal/domain"
 )
@@ -94,6 +95,12 @@ func TestMigrateUpgradesVersionOneAndIsIdempotent(t *testing.T) {
 	author := legacyAuthor(t, db)
 	id := legacyPost(t, db, author, "existing-slug", false)
 	liveID := legacyPost(t, db, author, "other-existing-slug", true)
+	if _, e := db.Exec(context.Background(), `INSERT INTO likes(post_id,user_id) VALUES($1,$2);`, liveID, author); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := db.Exec(context.Background(), `INSERT INTO bookmarks(post_id,user_id) VALUES($1,$2)`, liveID, author); e != nil {
+		t.Fatal(e)
+	}
 	for i := 0; i < 14; i++ {
 		legacyPost(t, db, author, "batch-"+strconv.Itoa(i), i%2 == 0)
 	}
@@ -112,6 +119,13 @@ func TestMigrateUpgradesVersionOneAndIsIdempotent(t *testing.T) {
 	if e := Migrate(context.Background(), db); e != nil {
 		t.Fatal(e)
 	}
+	var appreciation, baseline, listItems, reads int
+	if e := db.QueryRow(context.Background(), `SELECT (SELECT amount FROM likes WHERE post_id=$1),(SELECT count(*) FROM draft_snapshots WHERE post_id=$1),(SELECT count(*) FROM reading_list_items i JOIN reading_lists l ON l.id=i.list_id WHERE l.user_id=$2 AND l.is_default AND NOT l.public),(SELECT count(*) FROM post_reads)`, liveID, author).Scan(&appreciation, &baseline, &listItems, &reads); e != nil {
+		t.Fatal(e)
+	}
+	if appreciation != 1 || baseline != 1 || listItems != 1 || reads != 0 {
+		t.Fatalf("backfill appreciation=%d baseline=%d items=%d reads=%d", appreciation, baseline, listItems, reads)
+	}
 	var slug string
 	if e := db.QueryRow(context.Background(), `SELECT first_published_slug FROM posts WHERE id=$1`, id).Scan(&slug); e != nil || slug != "existing-slug" {
 		t.Fatalf("existing unpublished slug lost: %q %v", slug, e)
@@ -119,8 +133,12 @@ func TestMigrateUpgradesVersionOneAndIsIdempotent(t *testing.T) {
 	if e := Migrate(context.Background(), db); e != nil {
 		t.Fatal(e)
 	}
+	expectedMigrations, err := loadMigrations(migrationFiles)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var versions int
-	if e := db.QueryRow(context.Background(), `SELECT count(*) FROM schema_migrations`).Scan(&versions); e != nil || versions != 6 {
+	if e := db.QueryRow(context.Background(), `SELECT count(*) FROM schema_migrations`).Scan(&versions); e != nil || versions != len(expectedMigrations) {
 		t.Fatalf("migration history=%d error=%v", versions, e)
 	}
 	var raw []byte
@@ -233,5 +251,31 @@ func TestMigratePreservesCurrentLegacyURLsAndLatestUnpublishedSlug(t *testing.T)
 		if e = db.QueryRow(context.Background(), `SELECT first_published_slug FROM posts WHERE id=$1`, unpublished).Scan(&reserved); e != nil || reserved != "unpublished-latest" {
 			t.Fatal("unpublished legacy post did not retain its latest published URL")
 		}
+	}
+}
+
+func TestSearchFunctionsWithRestrictedIndexSearchPath(t *testing.T) {
+	db := versionOneDatabase(t)
+	author := legacyAuthor(t, db)
+	id := legacyPost(t, db, author, "index-path", true)
+	if e := Migrate(context.Background(), db); e != nil {
+		t.Fatal(e)
+	}
+	var schema string
+	if e := db.QueryRow(context.Background(), `SELECT current_schema()`).Scan(&schema); e != nil {
+		t.Fatal(e)
+	}
+	tx, e := db.Begin(context.Background())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer tx.Rollback(context.Background())
+	if _, e = tx.Exec(context.Background(), `SET LOCAL search_path=pg_catalog,pg_temp`); e != nil {
+		t.Fatal(e)
+	}
+	var found bool
+	query := `SELECT ` + pgx.Identifier{schema, "jot_search_document"}.Sanitize() + `(published) @@ plainto_tsquery('simple','Legacy') FROM ` + pgx.Identifier{schema, "posts"}.Sanitize() + ` WHERE id=$1`
+	if e = tx.QueryRow(context.Background(), query, id).Scan(&found); e != nil || !found {
+		t.Fatalf("restricted index evaluation failed: %v, found=%v", e, found)
 	}
 }

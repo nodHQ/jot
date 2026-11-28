@@ -26,6 +26,17 @@ func (s *Worker) Claim(ctx context.Context) (*Job, error) { return s.claim(ctx, 
 func (s *Worker) ClaimLane(ctx context.Context, ai bool) (*Job, error) { return s.claim(ctx, &ai) }
 
 func (s *Worker) claim(ctx context.Context, ai *bool) (*Job, error) {
+	kind := ""
+	if ai != nil {
+		if *ai {
+			kind = "ai"
+		} else {
+			kind = "email"
+		}
+	}
+	return s.claimKind(ctx, kind)
+}
+func (s *Worker) claimKind(ctx context.Context, kind string) (*Job, error) {
 	tx, e := s.DB.Begin(ctx)
 	if e != nil {
 		return nil, e
@@ -38,7 +49,7 @@ func (s *Worker) claim(ctx context.Context, ai *bool) (*Job, error) {
 	j := Job{}
 	raw := []byte{}
 	lease := uuid.NewString()
-	e = tx.QueryRow(ctx, `WITH next AS(SELECT id FROM jobs WHERE ((status='pending' AND available_at<=now()) OR(status='running' AND lease_until<now())) AND attempts<5 AND (first_attempt_at IS NULL OR first_attempt_at>now()-interval '23 hours') AND ($2::bool IS NULL OR (kind='ai')=$2) ORDER BY available_at,created_at FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE jobs j SET status='running',attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,now()),lease_until=now()+CASE WHEN j.kind='ai' THEN interval '5 minutes' ELSE interval '2 minutes' END,lease_token=$1,updated_at=now() FROM next WHERE j.id=next.id RETURNING j.id,j.kind,COALESCE(j.user_id::text,''),j.payload,j.attempts,j.first_attempt_at,j.idempotency_key`, lease, ai).Scan(&j.ID, &j.Kind, &j.UserID, &raw, &j.Attempts, &j.FirstAttempt, &j.IdempotencyKey)
+	e = tx.QueryRow(ctx, `WITH next AS(SELECT id FROM jobs WHERE ((status='pending' AND available_at<=now()) OR(status='running' AND lease_until<now())) AND attempts<5 AND (first_attempt_at IS NULL OR first_attempt_at>now()-interval '23 hours') AND ($2='' OR kind=$2 OR ($2='email' AND kind NOT IN('ai','narration'))) ORDER BY available_at,created_at FOR UPDATE SKIP LOCKED LIMIT 1) UPDATE jobs j SET status='running',attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,now()),lease_until=now()+CASE WHEN j.kind IN('ai','narration') THEN interval '5 minutes' ELSE interval '2 minutes' END,lease_token=$1,updated_at=now() FROM next WHERE j.id=next.id RETURNING j.id,j.kind,COALESCE(j.user_id::text,''),j.payload,j.attempts,j.first_attempt_at,j.idempotency_key`, lease, kind).Scan(&j.ID, &j.Kind, &j.UserID, &raw, &j.Attempts, &j.FirstAttempt, &j.IdempotencyKey)
 	if errors.Is(e, pgx.ErrNoRows) {
 		if e = tx.Commit(ctx); e != nil {
 			return nil, e

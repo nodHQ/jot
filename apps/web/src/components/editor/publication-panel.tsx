@@ -1,4 +1,5 @@
 "use client";
+import { PublishingMetadata } from "./publishing-metadata";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PaperPlaneTilt, X } from "@phosphor-icons/react";
@@ -263,6 +264,7 @@ export function PublicationPanel() {
           {tagError || `press enter to add. up to ${maxTags}.`}
         </span>
       </div>
+      <PublishingMetadata />
       <SwitchList>
         <Switch
           label="allow comments"

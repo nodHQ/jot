@@ -32,6 +32,14 @@ function snapshotOf(post: Snapshot): Snapshot {
     // Drafts saved before tags existed come back without them.
     tags: post.tags || [],
     commentsOff: !!post.commentsOff,
+    seoTitle: post.seoTitle || "",
+    seoDescription: post.seoDescription || "",
+    socialTitle: post.socialTitle || "",
+    socialDescription: post.socialDescription || "",
+    canonicalUrl: post.canonicalUrl || "",
+    license: post.license || "",
+    footer: post.footer || "",
+    hideSubscribe: !!post.hideSubscribe,
   };
 }
 export function hasPublicationChanges(draft: Snapshot, published?: Snapshot) {
@@ -451,17 +459,20 @@ function useEditorControllerState(initial: Post) {
         );
       }, "unpublishing");
   }
-  function restoreRevision(versionId: number) {
+  function restoreRevision(versionId: number, draftHistory = false) {
     if (
       confirm(
         "Restore this edition into the draft? Your current draft is saved first. This does not change the live publication.",
       )
     )
       void runSavedOperation(async () => {
-        const result = await api<Post>(`/posts/${post.id}/restore`, {
-          method: "POST",
-          body: send({ revision: saveQueue.current!.revision, versionId }),
-        });
+        const result = await api<Post>(
+          `/posts/${post.id}/${draftHistory ? "draft-history/restore" : "restore"}`,
+          {
+            method: "POST",
+            body: send({ revision: saveQueue.current!.revision, versionId }),
+          },
+        );
         updatePublicationMetadata(result);
         currentDraft.current = snapshotOf(result);
         setSnapshot(currentDraft.current);
@@ -566,6 +577,13 @@ function useEditorControllerState(initial: Post) {
     revokeShareLink,
     unpublishPost,
     restoreRevision,
+    createCheckpoint: (name: string) =>
+      runSavedOperation(async () => {
+        await api(`/posts/${post.id}/draft-history`, {
+          method: "POST",
+          body: send({ name, revision: saveQueue.current!.revision }),
+        });
+      }, "saving checkpoint"),
     deletePost,
     uploadCover,
     retrySave,

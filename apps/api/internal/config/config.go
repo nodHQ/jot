@@ -12,6 +12,10 @@ import (
 const DefaultOpenAIModel = "gpt-6-luna"
 
 type Config struct {
+	SpeechKey          string
+	SpeechRegion       string
+	SpeechVoice        string
+	SpeechTier         string
 	DatabaseURL        string
 	Addr               string
 	Origin             string
@@ -56,6 +60,10 @@ func FromEnv() Config {
 		region = "auto"
 	}
 	return Config{
+		SpeechKey:          os.Getenv("AZURE_SPEECH_KEY"),
+		SpeechRegion:       os.Getenv("AZURE_SPEECH_REGION"),
+		SpeechVoice:        env("AZURE_SPEECH_VOICE", "en-US-JennyNeural"),
+		SpeechTier:         os.Getenv("AZURE_SPEECH_TIER"),
 		DatabaseURL:        os.Getenv("DATABASE_URL"),
 		Addr:               env("API_ADDR", ":8080"),
 		Origin:             strings.TrimRight(env("APP_ORIGIN", "http://localhost:3000"), "/"),

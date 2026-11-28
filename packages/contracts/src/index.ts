@@ -29,6 +29,14 @@ export type DocNode = {
 };
 export type User = { id: string; username: string; name: string; bio: string; avatar: string };
 export type Snapshot = {
+  seoTitle?: string;
+  seoDescription?: string;
+  socialTitle?: string;
+  socialDescription?: string;
+  canonicalUrl?: string;
+  license?: string;
+  footer?: string;
+  hideSubscribe?: boolean;
   title: string;
   subtitle: string;
   slug: string;
@@ -99,6 +107,7 @@ export type Comment = {
   parentId?: string;
 };
 export type Engagement = {
+  appreciation?: number;
   liked: boolean;
   bookmarked: boolean;
   likes: number;
@@ -179,3 +188,46 @@ export function documentText(node: DocNode): string {
   ];
   return children.join(blocks.includes(node.type) ? "\n" : "");
 }
+
+export type DraftSnapshot = {
+  id: number;
+  name: string;
+  title: string;
+  revision: number;
+  createdAt: string;
+  snapshot?: Snapshot;
+};
+export type DraftHistoryPage = { items: DraftSnapshot[]; nextCursor: number | null };
+
+export type ReaderPreferences = {
+  historyEnabled: boolean;
+  follows: { kind: "author" | "topic"; target: string }[];
+  muted: User[];
+};
+
+export type ReadingList = {
+  id: string;
+  userId: string;
+  name: string;
+  description: string;
+  public: boolean;
+  isDefault: boolean;
+  createdAt: string;
+};
+export type ReadingListDetail = {
+  list: ReadingList;
+  posts: PostSummary[];
+  notes: Record<string, string>;
+};
+export type Highlight = {
+  id: string;
+  postId: string;
+  quote: string;
+  prefix: string;
+  suffix: string;
+  createdAt: string;
+  detached: boolean;
+  title: string;
+  username: string;
+  slug: string;
+};

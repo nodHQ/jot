@@ -507,8 +507,11 @@ func TestTagsFeedsSitemapAndExport(t *testing.T) {
 		rc.Close()
 		files[f.Name] = string(data)
 	}
-	if len(files) != 7 {
+	if len(files) != 8 {
 		t.Fatalf("export files %v", len(files))
+	}
+	if !strings.Contains(files["account-data.json"], `"draftSnapshots"`) {
+		t.Fatal("missing account data export")
 	}
 	md := files["tagged.md"]
 	for _, want := range []string{"---\ntitle: \"Tagged \\u0026 \\u003cbold\\u003e\"", `tags: ["postgres","scaling"]`, "status: published", "publishedAt: ", "Body \\<script\\>x\\</script\\>"} {

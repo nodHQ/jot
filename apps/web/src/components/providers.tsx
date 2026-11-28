@@ -1,4 +1,5 @@
 "use client";
+import { clearOffline } from "@/lib/offline";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { Toaster } from "@/components/ui/sonner";
@@ -33,6 +34,22 @@ export function Providers({ children }: { children: ReactNode }) {
       domainTarget: "",
     }),
     [configError, setConfigError] = useState("");
+  const offlineOwner = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (loading) return;
+    const owner = user?.id || null;
+    const previous = offlineOwner.current;
+    offlineOwner.current = owner;
+    try {
+      const stored = localStorage.getItem("jot:offline-owner");
+      if (
+        (previous !== undefined && previous !== owner) ||
+        (stored && stored !== (owner || "anonymous"))
+      )
+        void clearOffline();
+      localStorage.setItem("jot:offline-owner", owner || "anonymous");
+    } catch {}
+  }, [loading, user?.id]);
   const configVersion = useRef(0);
   const sessionVersion = useRef(0);
   function setUser(nextUser: User | null) {

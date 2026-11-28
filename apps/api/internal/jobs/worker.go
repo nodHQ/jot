@@ -43,6 +43,7 @@ const aiLanes = 2
 // Finish, and Run returns once every lane has stopped.
 func (s *Worker) Run(ctx context.Context) error {
 	var wg sync.WaitGroup
+	wg.Go(func() { s.runNarrationLane(ctx) })
 	for range aiLanes {
 		wg.Go(func() { s.runLane(ctx, true) })
 	}
@@ -128,6 +129,9 @@ type permanentError struct{ message string }
 
 func (e permanentError) Error() string { return e.message }
 func (s *Worker) Execute(ctx context.Context, j *Job) (string, error) {
+	if j.Kind == "narration" {
+		return s.narrate(ctx, j)
+	}
 	if j.Kind == "ai" {
 		return s.generateAISuggestion(ctx, j)
 	}

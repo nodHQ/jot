@@ -127,7 +127,7 @@ function PageRow({ post }: { post: PostSummary }) {
         </span>
         {
           <span
-            title={post.isPublished ? "reads" : undefined}
+            title={post.isPublished ? "views" : undefined}
             aria-hidden={!post.isPublished}
             className={cn(
               "hidden w-14 shrink-0 items-center justify-end gap-1 font-mono text-xs text-muted-foreground sm:inline-flex",
@@ -136,7 +136,7 @@ function PageRow({ post }: { post: PostSummary }) {
           >
             <Eye weight="bold" aria-hidden="true" className="size-3.5 text-[#1677c9]" />
             {post.isPublished ? (post.views || 0).toLocaleString() : "-"}
-            <span className="sr-only">reads</span>
+            <span className="sr-only">views</span>
           </span>
         }
         <span className="hidden w-24 text-right text-xs text-muted-foreground md:block">
@@ -233,7 +233,7 @@ function DashboardContent() {
         actions={
           tab === "bookmarks" && (
             <Button variant="secondary" asChild>
-              <Link href="/discover">find more to read</Link>
+              <Link href="/lists">organize reading lists</Link>
             </Button>
           )
         }
@@ -260,7 +260,7 @@ function DashboardContent() {
             <StatTile
               icon={Eye}
               tone="sky"
-              label="reads"
+              label="views"
               value={stats?.reads}
               failed={failed}
               critter="cloud"
@@ -280,6 +280,17 @@ function DashboardContent() {
             couldn&apos;t load your totals right now.
           </p>
         )}
+        <div className="mt-6 flex flex-wrap gap-4">
+          <Link className="text-primary underline" href="/analytics">
+            article analytics
+          </Link>
+          <Link className="text-primary underline" href="/lists">
+            reading lists
+          </Link>
+          <Link className="text-primary underline" href="/reading">
+            reading preferences
+          </Link>
+        </div>
         <SectionHeader
           className={tab === "mine" ? "mt-12" : "mt-2"}
           title={tab === "bookmarks" ? "saved pages" : "your pages"}

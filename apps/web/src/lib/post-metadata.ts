@@ -31,8 +31,8 @@ export async function appLinkOrigin() {
 }
 export function publishedPostMetadata(post: Post, origin: string): Metadata {
   const value = post.published || post;
-  const title = value.title || "Untitled",
-    description = value.subtitle || undefined,
+  const title = value.seoTitle || value.title || "Untitled",
+    description = value.seoDescription || value.subtitle || undefined,
     url = new URL(postPath(post.author.username, value.slug), origin).toString(),
     cover = safeUrl(value.cover, true),
     images = cover ? [new URL(cover, origin).toString()] : undefined;
@@ -41,7 +41,7 @@ export function publishedPostMetadata(post: Post, origin: string): Metadata {
     description,
     robots: value.visibility === "unlisted" ? { index: false, follow: false } : undefined,
     alternates: {
-      canonical: url,
+      canonical: safeUrl(value.canonicalUrl) || url,
       types: {
         "application/rss+xml": new URL(
           `/@${encodeURIComponent(post.author.username)}/rss.xml`,
@@ -52,12 +52,17 @@ export function publishedPostMetadata(post: Post, origin: string): Metadata {
     openGraph: {
       type: "article",
       url,
-      title,
-      description,
+      title: value.socialTitle || title,
+      description: value.socialDescription || description,
       images,
       publishedTime: post.publishedAt,
       authors: [post.author.name || post.author.username],
     },
-    twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title: value.socialTitle || title,
+      description: value.socialDescription || description,
+      images,
+    },
   };
 }

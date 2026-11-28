@@ -168,9 +168,38 @@ func (s *Server) exportPosts(w http.ResponseWriter, r *http.Request) {
 		writeInternalError(w, e)
 		return
 	}
+	// Include personal reading data and complete draft metadata without exposing other readers.
+	var personal []byte
+	e = s.DB.QueryRow(r.Context(), `SELECT jsonb_build_object(
+ 'preferences',(SELECT to_jsonb(x)-'user_id' FROM reader_preferences x WHERE user_id=$1),
+ 'follows',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM reader_follows x WHERE user_id=$1),'[]'),
+ 'mutes',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM reader_mutes x WHERE user_id=$1),'[]'),
+ 'hiddenPosts',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM reader_hidden_posts x WHERE user_id=$1),'[]'),
+ 'history',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM reading_history x WHERE user_id=$1),'[]'),
+ 'highlights',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM highlights x WHERE user_id=$1),'[]'),
+ 'lists',COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM reading_lists x WHERE user_id=$1),'[]'),
+ 'listItems',COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM reading_list_items x JOIN reading_lists l ON l.id=x.list_id WHERE l.user_id=$1),'[]'),
+ 'savedLists',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM saved_reading_lists x WHERE user_id=$1),'[]'),
+ 'listResponses',COALESCE((SELECT jsonb_agg(to_jsonb(x)-'user_id') FROM reading_list_responses x WHERE user_id=$1),'[]'),
+ 'draftSnapshots',COALESCE((SELECT jsonb_agg(to_jsonb(x)) FROM draft_snapshots x JOIN posts p ON p.id=x.post_id WHERE p.author_id=$1),'[]'),
+ 'posts',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id,'draft',draft,'published',published)) FROM posts WHERE author_id=$1),'[]')
+ )`, u.ID).Scan(&personal)
+	if e != nil {
+		writeInternalError(w, e)
+		return
+	}
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="jot-`+u.Username+`.zip"`)
 	z := zip.NewWriter(w)
+	file, e := z.Create("account-data.json")
+	if e != nil {
+		slog.Error("export failed", "error", e)
+		return
+	}
+	if _, e = file.Write(personal); e != nil {
+		slog.Error("export failed", "error", e)
+		return
+	}
 	seen := map[string]bool{}
 	add := func(name, id string, sn domain.Snapshot, status string, publishedAt *time.Time, modified time.Time) error {
 		// A slug can itself look like another post's fallback name, so keep counting until the name is free.

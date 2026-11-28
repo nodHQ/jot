@@ -1,4 +1,5 @@
 "use client";
+import { ArticleImport } from "./article-import";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
@@ -267,6 +268,13 @@ export function RichEditor({
         onToggleLink={() => setLinkOpen((open) => !open)}
         onPickImages={() => file.current?.click()}
         onPickMarkdown={() => markdownFile.current?.click()}
+      />
+      <ArticleImport
+        editor={editor}
+        disabled={disabled}
+        beginPendingWork={beginPendingWork}
+        isOperationBlocked={isOperationBlocked}
+        onTitle={onImportTitle}
       />
       {linkOpen && !disabled && <LinkPopover editor={editor} onClose={() => setLinkOpen(false)} />}
     </div>

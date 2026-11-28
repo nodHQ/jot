@@ -1,4 +1,5 @@
 "use client";
+import { DraftHistory } from "./draft-history";
 import { Trash } from "@phosphor-icons/react";
 import { cn, date } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -21,6 +22,8 @@ export function PublicationHistory() {
   const disabled = busy || uploads > 0;
   return (
     <section aria-label="History" className="space-y-5">
+      <DraftHistory />
+      <h3 className="text-sm font-medium">published editions</h3>
       {revisionLoading ? (
         <div role="status" className="space-y-2">
           <span className="sr-only">loading editions</span>

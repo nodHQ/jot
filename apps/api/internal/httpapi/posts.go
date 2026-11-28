@@ -17,7 +17,7 @@ import (
 	"github.com/jot-project/jot/apps/api/internal/publishing"
 )
 
-const postAuthorAndCounts = `u.id,u.username,u.name,u.bio,u.avatar,(SELECT count(*) FROM likes l WHERE l.post_id=p.id),(SELECT count(*) FROM comments c LEFT JOIN comments t ON t.id=c.parent_id WHERE c.post_id=p.id AND NOT EXISTS(SELECT 1 FROM comment_blocks b WHERE b.author_id=p.author_id AND b.blocked_user_id IN(c.user_id,t.user_id))) FROM posts p JOIN users u ON u.id=p.author_id `
+const postAuthorAndCounts = `u.id,u.username,u.name,u.bio,u.avatar,(SELECT COALESCE(sum(l.amount),0) FROM likes l WHERE l.post_id=p.id),(SELECT count(*) FROM comments c LEFT JOIN comments t ON t.id=c.parent_id WHERE c.post_id=p.id AND NOT EXISTS(SELECT 1 FROM comment_blocks b WHERE b.author_id=p.author_id AND b.blocked_user_id IN(c.user_id,t.user_id))) FROM posts p JOIN users u ON u.id=p.author_id `
 const postSelect = `SELECT p.id,p.draft,p.revision,p.created_at,p.updated_at,p.published_at,p.published,COALESCE(p.first_published_slug,''),p.views,p.scheduled_at,COALESCE(p.share_token,''),COALESCE(p.schedule_error,''),` + postAuthorAndCounts
 const publicPostSelect = `SELECT p.id,p.published,0,p.created_at,p.published_at,p.published_at,NULL::jsonb,''::text,p.views,NULL::timestamptz,''::text,''::text,` + postAuthorAndCounts
 const ownedSummarySelect = `SELECT p.id,p.draft_summary,p.revision,p.created_at,p.updated_at,p.published_at,COALESCE(p.first_published_slug,''),p.published IS NOT NULL,p.views,p.scheduled_at,COALESCE(p.published_summary->>'visibility',''),COALESCE(p.schedule_error,''),` + postAuthorAndCounts
@@ -253,6 +253,9 @@ func (s *Server) listPosts(w http.ResponseWriter, r *http.Request) {
 			where = `WHERE p.author_id=$1`
 			public = false
 			sort = `p.updated_at DESC,p.id`
+		} else if scope == "history" {
+			where = `WHERE p.published IS NOT NULL AND p.published->>'visibility'='public' AND EXISTS(SELECT 1 FROM reading_history h WHERE h.user_id=$1 AND h.post_id=p.id)`
+			sort = `(SELECT h.updated_at FROM reading_history h WHERE h.user_id=$1 AND h.post_id=p.id) DESC,p.id`
 		} else if scope == "bookmarks" {
 			where = `WHERE p.published IS NOT NULL AND EXISTS(SELECT 1 FROM bookmarks b WHERE b.post_id=p.id AND b.user_id=$1)`
 		} else {
@@ -260,17 +263,35 @@ func (s *Server) listPosts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if scope == "" && (q.Get("sort") == "following" || q.Get("sort") == "for-you") {
+		u, ok := requireUser(w, r)
+		if !ok {
+			return
+		}
+		args = append(args, u.ID)
+		where += ` AND NOT EXISTS(SELECT 1 FROM reader_mutes m WHERE m.user_id=$1 AND m.author_id=p.author_id) AND NOT EXISTS(SELECT 1 FROM reader_hidden_posts h WHERE h.user_id=$1 AND h.post_id=p.id)`
+		follows := `EXISTS(SELECT 1 FROM reader_follows f WHERE f.user_id=$1 AND ((f.kind='author' AND f.target=u.username) OR (f.kind='topic' AND p.published_summary->'tags' ? f.target)))`
+		if q.Get("sort") == "following" {
+			where += " AND " + follows
+		} else {
+			sort = "CASE WHEN " + follows + " THEN 1 ELSE 0 END DESC,p.published_at DESC,p.id"
+		}
+	}
 	if term := strings.TrimSpace(q.Get("q")); term != "" {
 		if len(term) > 200 {
 			writeError(w, 400, "Search is too long", "validation")
 			return
 		}
-		args = append(args, "%"+term+"%")
+		args = append(args, term)
 		field := "published_summary"
 		if !public {
 			field = "draft_summary"
 		}
-		where += fmt.Sprintf(` AND (p.%s->>'title' ILIKE $%d OR p.%s->>'subtitle' ILIKE $%d)`, field, len(args), field, len(args))
+		document := "published"
+		if !public {
+			document = "draft"
+		}
+		where += fmt.Sprintf(` AND (p.%s->>'title' ILIKE ('%%'||$%d||'%%') OR p.%s->>'subtitle' ILIKE ('%%'||$%d||'%%') OR jot_search_document(p.%s) @@ websearch_to_tsquery('simple',$%d))`, field, len(args), field, len(args), document, len(args))
 	}
 	if tag := q.Get("tag"); tag != "" {
 		if !domain.ValidTag(tag) {
@@ -285,7 +306,7 @@ func (s *Server) listPosts(w http.ResponseWriter, r *http.Request) {
 		where += fmt.Sprintf(` AND p.%s->'tags' ? $%d`, field, len(args))
 	}
 	if q.Get("sort") == "popular" && public {
-		sort = `(SELECT count(*) FROM likes l WHERE l.post_id=p.id) DESC,p.published_at DESC,p.id`
+		sort = `(SELECT COALESCE(sum(l.amount),0) FROM likes l WHERE l.post_id=p.id) DESC,p.published_at DESC,p.id`
 	}
 	args = append(args, integer(q.Get("limit"), 20, 1, 50), integer(q.Get("offset"), 0, 0, 10000))
 	selection := publicSummarySelect
@@ -312,7 +333,7 @@ func (s *Server) listPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := map[string]any{"posts": posts}
-	if scope == "" {
+	if scope == "" && q.Get("sort") != "following" && q.Get("sort") != "for-you" {
 		writePublicJSON(w, r, v)
 	} else {
 		writeJSON(w, 200, v)
@@ -408,7 +429,11 @@ func (s *Server) revisions(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"revisions": out})
 }
-func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
+func (s *Server) restore(w http.ResponseWriter, r *http.Request) { s.restoreSnapshot(w, r, false) }
+func (s *Server) restoreDraftSnapshot(w http.ResponseWriter, r *http.Request) {
+	s.restoreSnapshot(w, r, true)
+}
+func (s *Server) restoreSnapshot(w http.ResponseWriter, r *http.Request, draft bool) {
 	u, ok := requireUser(w, r)
 	if !ok {
 		return
@@ -429,7 +454,11 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var raw []byte
-	if e := s.DB.QueryRow(r.Context(), `SELECT snapshot FROM revisions WHERE post_id=$1 AND id=$2`, id, in.VersionID).Scan(&raw); isNotFound(e) {
+	table := "revisions"
+	if draft {
+		table = "draft_snapshots"
+	}
+	if e := s.DB.QueryRow(r.Context(), `SELECT snapshot FROM `+table+` WHERE post_id=$1 AND id=$2`, id, in.VersionID).Scan(&raw); isNotFound(e) {
 		notFound(w)
 		return
 	} else if e != nil {
@@ -446,6 +475,15 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 	if e = json.Unmarshal(raw, &restored); e != nil {
 		writeInternalError(w, e)
 		return
+	}
+	var reserved string
+	if e = tx.QueryRow(r.Context(), `SELECT COALESCE(first_published_slug,'') FROM posts WHERE id=$1 AND author_id=$2 FOR UPDATE`, id, u.ID).Scan(&reserved); e != nil {
+		writeInternalError(w, e)
+		return
+	}
+	if reserved != "" {
+		restored.Slug = reserved
+		raw = encodeJSON(restored)
 	}
 	tag, e := tx.Exec(r.Context(), `UPDATE posts SET draft=$3,draft_summary=$5,revision=revision+1,updated_at=now() WHERE id=$1 AND author_id=$2 AND revision=$4`, id, u.ID, raw, in.Revision, encodeJSON(domain.SummarizeSnapshot(restored)))
 	if e != nil {

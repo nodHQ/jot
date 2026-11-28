@@ -9,6 +9,8 @@ import (
 // until a batch comes back short, within a time budget that leaves room before the pass context expires.
 func (s *Worker) CleanupExpiredData(ctx context.Context) error {
 	queries := []string{
+		`DELETE FROM post_reads WHERE (post_id,viewer_key,day) IN(SELECT post_id,viewer_key,day FROM post_reads WHERE day<current_date-90 LIMIT 1000)`,
+		`DELETE FROM narration WHERE id IN(SELECT n.id FROM narration n JOIN posts p ON p.id=n.post_id WHERE p.published IS NULL OR p.published->>'visibility'<>'public' LIMIT 1000)`,
 		`DELETE FROM sessions WHERE token_hash IN(SELECT token_hash FROM sessions WHERE expires_at<now() LIMIT 1000)`,
 		`DELETE FROM account_tokens WHERE token_hash IN(SELECT token_hash FROM account_tokens WHERE expires_at<now()-interval '1 day' LIMIT 1000)`,
 		`DELETE FROM jobs WHERE id IN(SELECT id FROM jobs WHERE status IN('completed','failed') AND ((kind='ai' AND updated_at<now()-interval '1 day') OR(kind<>'ai' AND updated_at<now()-interval '30 days')) LIMIT 1000)`,

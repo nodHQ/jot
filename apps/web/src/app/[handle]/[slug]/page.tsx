@@ -1,5 +1,8 @@
+import { OfflineDownload } from "@/components/offline-download";
+import { Narration } from "@/components/narration";
+import { Highlights } from "@/components/highlights";
 import { getPublishedPost } from "@/lib/public-post";
-import { postPath } from "@jot/contracts";
+import { postPath, documentText } from "@jot/contracts";
 import {
   appLinkOrigin,
   onCustomDomain,
@@ -46,6 +49,16 @@ export default async function Reading({
       <div aria-hidden="true" className="reading-progress" />
       <Header appOrigin={appOrigin} />
       <main className="min-h-[70vh]">
+        {!appPostUrl && (
+          <div className="px-5 sm:px-8">
+            <Narration
+              postId={post.id}
+              text={
+                snapshot.title + "\n" + snapshot.subtitle + "\n" + documentText(snapshot.content)
+              }
+            />
+          </div>
+        )}
         <Article
           snapshot={snapshot}
           author={post.author}
@@ -54,8 +67,18 @@ export default async function Reading({
         />
         <div className="px-5 pb-24 sm:px-8">
           <div className="mx-auto max-w-2xl space-y-12">
+            {!appPostUrl && <OfflineDownload post={post} />}
             <EngagementPanel post={post} appPostUrl={appPostUrl} />
-            <Subscribe username={post.author.username} name={post.author.name} />
+            {!appPostUrl && <Highlights postId={post.id} />}
+            {snapshot.footer && (
+              <p className="whitespace-pre-wrap border-t border-border pt-5">{snapshot.footer}</p>
+            )}
+            {snapshot.license && (
+              <p className="text-sm text-muted-foreground">Content license: {snapshot.license}</p>
+            )}
+            {!snapshot.hideSubscribe && (
+              <Subscribe username={post.author.username} name={post.author.name} />
+            )}
           </div>
         </div>
       </main>

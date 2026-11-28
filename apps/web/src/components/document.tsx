@@ -1,3 +1,4 @@
+import { SafeEmbed } from "./safe-embed";
 import React from "react";
 import { documentText, type DocNode, type Snapshot, type User } from "@jot/contracts";
 import Link from "next/link";
@@ -112,8 +113,11 @@ function renderNode(
   switch (node.type) {
     case "doc":
       return <React.Fragment key={key}>{children}</React.Fragment>;
-    case "paragraph":
+    case "paragraph": {
+      const text = documentText(node).trim();
+      if (/^https:\/\/\S+$/.test(text) && safeUrl(text)) return <SafeEmbed key={key} url={text} />;
       return <p key={key}>{children.length ? children : <br />}</p>;
+    }
     case "heading":
       return React.createElement(
         `h${Math.min(6, Math.max(1, Math.floor(Number(attrs.level)) || 2))}`,
@@ -385,7 +389,7 @@ export function Article({
             ) : null;
           if (section === "content")
             return (
-              <section key={section} className={cn(width, face.body)}>
+              <section key={section} data-jot-content className={cn(width, face.body)}>
                 <RichDocument document={snapshot.content} />
               </section>
             );
@@ -397,7 +401,7 @@ export function Article({
                   <p className="text-xs text-muted-foreground">written by</p>
                   <Link
                     href={profile}
-                    className="font-display text-xl font-semibold tracking-[-0.03em] transition-colors hover:text-primary"
+                    className="mt-1 block font-display text-xl font-semibold tracking-[-0.03em] transition-colors hover:text-primary"
                   >
                     {name}
                   </Link>
@@ -406,7 +410,7 @@ export function Article({
                   )}
                   <Link
                     href={profile}
-                    className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+                    className="group mt-4 flex w-fit items-center gap-1.5 text-sm font-medium text-primary"
                   >
                     more pages from {name}
                     <ArrowRight

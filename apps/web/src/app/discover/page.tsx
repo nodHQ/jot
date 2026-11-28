@@ -1,4 +1,5 @@
 "use client";
+import { ReaderAction } from "@/components/reader-action";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -43,6 +44,8 @@ export default function Discover() {
 }
 
 const sorts = [
+  { value: "for-you", label: "for you", icon: Fire },
+  { value: "following", label: "following", icon: Clock },
   { value: "latest", label: "latest", icon: Clock },
   { value: "popular", label: "popular", icon: Fire },
 ] as const;
@@ -83,16 +86,18 @@ function DiscoverContent() {
     <>
       <NotchedCard className="relative -mt-14 flex flex-wrap items-center justify-between gap-3 p-3">
         <Toolbar aria-label="Sort pages">
-          {sorts.map((item) => (
-            <ToolbarButton
-              key={item.value}
-              active={sort === item.value}
-              onClick={() => setSort(item.value)}
-            >
-              <item.icon weight="bold" />
-              {item.label}
-            </ToolbarButton>
-          ))}
+          {sorts
+            .filter((item) => user || (item.value !== "for-you" && item.value !== "following"))
+            .map((item) => (
+              <ToolbarButton
+                key={item.value}
+                active={sort === item.value}
+                onClick={() => setSort(item.value)}
+              >
+                <item.icon weight="bold" />
+                {item.label}
+              </ToolbarButton>
+            ))}
         </Toolbar>
         <label className="relative w-full sm:w-80">
           <MagnifyingGlass
@@ -140,6 +145,20 @@ function DiscoverContent() {
           )}
         </div>
       )}
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        {user && (
+          <Link className="underline" href="/reading">
+            reading preferences and history
+          </Link>
+        )}
+        {tag && <ReaderAction kind="topic" target={tag} label={`follow #${tag}`} />}
+      </div>
+      {sort === "for-you" && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Topics and authors you follow come first, then recent pages. Muted authors and hidden
+          pages are excluded.
+        </p>
+      )}
       <div className="mt-5 empty:hidden">
         <ErrorMessage message={error} />
       </div>
@@ -159,7 +178,18 @@ function DiscoverContent() {
           <>
             <div className="grid gap-4 md:grid-cols-2">
               {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <div key={post.id}>
+                  <PostCard post={post} />
+                  <div className="relative mt-2 flex gap-2">
+                    <ReaderAction
+                      kind="author"
+                      target={post.author.username}
+                      label={`follow ${post.author.name}`}
+                    />
+                    <ReaderAction kind="hide" target={post.id} label="show less" />
+                    <ReaderAction kind="mute" target={post.author.id} label="mute author" />
+                  </div>
+                </div>
               ))}
             </div>
             {hasMore && (
