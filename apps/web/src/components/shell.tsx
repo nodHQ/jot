@@ -59,7 +59,7 @@ export function Header({
             : "sticky top-0 border-b border-border bg-white/80 backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
+      <div className="landing-container flex h-18 items-center justify-between gap-4">
         <Brand
           animate
           href={app("/")}
@@ -129,26 +129,24 @@ export function Header({
 }
 const footerColumns = [
   {
-    title: "resources",
+    title: "Project",
     links: [
-      { label: "github", href: GITHUB_URL },
-      { label: "contributing", href: docLinks.contributing },
+      { label: "GitHub", href: GITHUB_URL },
+      { label: "Security", href: docLinks.security },
     ],
   },
   {
-    title: "legal",
+    title: "Legal",
     links: [
-      { label: "privacy", href: "/privacy" },
-      { label: "terms", href: "/terms" },
-      { label: "MIT license", href: docLinks.license },
-      { label: "security", href: docLinks.security },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
     ],
   },
 ];
 export function Footer({ appOrigin }: { appOrigin?: string }) {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.6fr_repeat(2,1fr)] md:px-8">
+      <div className="landing-container grid gap-10 py-12 md:grid-cols-[1.6fr_repeat(2,1fr)] md:py-16">
         <div className="space-y-3">
           <Brand href={appHref("/", appOrigin)} />
           <p className="text-sm text-muted-foreground">

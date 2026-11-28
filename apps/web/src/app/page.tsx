@@ -4,6 +4,7 @@ import { Demo } from "@/components/landing/demo";
 import { Features } from "@/components/landing/features";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Readers } from "@/components/landing/readers";
+import { PublishingExamples } from "@/components/landing/publishing-examples";
 import { Closing } from "@/components/landing/closing";
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
         <Hero />
         <Demo />
         <HowItWorks />
+        <PublishingExamples />
         <Features />
         <Readers />
         <Closing />

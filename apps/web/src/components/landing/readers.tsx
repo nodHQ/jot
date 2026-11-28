@@ -478,19 +478,19 @@ const Label = ({ children }: { children: ReactNode }) => (
 
 export function Readers() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 md:px-8">
+    <section className="landing-container landing-section pb-16 md:pb-28">
       <Reveal className="grid items-end gap-6 md:grid-cols-2">
         <h2 className="max-w-[10em] font-display text-4xl font-medium leading-[1.03] tracking-[-0.045em] md:text-[56px]">
-          pages people come back to.
+          reading, saving, and discussion.
         </h2>
         <p className="max-w-md text-lg leading-relaxed text-muted-foreground md:justify-self-end">
-          signed-in readers can like, save and reply, and find more in discover. when email is set
-          up, anyone can subscribe and confirm their address, and you choose which public pages to
-          send. every email has an unsubscribe link.
+          readers can bookmark articles, leave comments, and subscribe by email when email delivery
+          is enabled. writers control comments and choose which posts to send to confirmed
+          subscribers.
         </p>
       </Reveal>
       <Reveal delay={0.1}>
-        <div className="relative isolate mt-12 overflow-hidden rounded-[22px] px-4 pb-6 pt-24 md:pt-28">
+        <div className="relative isolate mt-8 overflow-hidden md:mt-12 rounded-[22px] px-4 pb-6 pt-24 md:pt-28">
           <PixelArt cols={COLS} rows={ROWS} cells={meadow} fit="cover" className="-z-10" />
           <div className="mx-auto flex max-w-[760px] items-end justify-center gap-6 md:gap-12">
             <div className="hidden min-w-0 max-w-[460px] flex-1 flex-col items-center gap-5 sm:flex">

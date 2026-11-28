@@ -17,7 +17,7 @@ test("hero says what jot does", () => {
   expect(html).toContain("paste the mess.");
   expect(html).toContain("publish the page.");
   expect(html).toContain(
-    "jot turns the notes you already have into a clean, readable page with its own link.",
+    "write and publish articles with a visual editor, Markdown support, and a page you can make your own.",
   );
   expect(html).toContain("browse pages");
 });
@@ -26,24 +26,26 @@ test("features name the eight real capabilities", () => {
   const html = renderToStaticMarkup(<Features />);
   expect(html.match(/<li/g)).toHaveLength(8);
   for (const heading of [
-    "code that looks like code.",
-    "speaks markdown.",
-    "editions you can bring back.",
+    "code, tables, and task lists.",
+    "Markdown import and export.",
+    "published edition history.",
     "autosave, with a recovery copy.",
-    "an editor that won't rewrite you.",
-    "ready for feeds and sharing.",
-    "publish on your schedule.",
+    "writing assistance you control.",
+    "RSS and link previews.",
+    "scheduled publishing.",
     "your own domain.",
   ])
     expect(text(html)).toContain(heading);
-  expect(text(html)).toContain("helps recover unsaved changes");
-  expect(text(html)).toContain("bring any of the latest 100 back into your draft");
-  expect(text(html)).toContain("checking every minute, with an optional email to subscribers.");
+  expect(text(html)).toContain("browser recovery for unsaved changes");
+  expect(text(html)).toContain("restore an earlier published edition to your draft");
+  expect(text(html)).toContain(
+    "your current edition stays live while the next one waits to publish.",
+  );
   expect(text(html)).toContain("add a subtitle and cover for richer link previews.");
   expect(text(html)).not.toMatch(/nothing gets lost|every edition kept|survives a closed tab/);
-  expect(text(html)).toContain("when your instance turns it on, AI suggests grammar fixes");
+  expect(text(html)).toContain("review proposed changes before applying them.");
   expect(text(html)).toContain("PNG, JPEG, GIF or WebP");
-  expect(text(html)).toContain("on instances that offer it");
+  expect(text(html)).toContain("where custom domains are enabled");
 });
 
 test("how it works is anchored and has three stops", () => {
@@ -51,7 +53,7 @@ test("how it works is anchored and has three stops", () => {
   expect(html).toContain('id="how"');
   for (const stop of ["paste it in", "give it a look", "publish it"])
     expect(text(html)).toContain(stop);
-  expect(text(html)).toContain("paste from Google Docs, Word or the web.");
+  expect(text(html)).toContain("paste formatted text or import Markdown.");
   expect(text(html)).not.toContain("Notion");
 });
 
@@ -78,10 +80,10 @@ test("landing copy makes no claims jot cannot keep", () => {
   expect(all).not.toContain("leaving takes one click");
   expect(all).not.toContain("Notion");
   expect(all).not.toContain("min read");
-  expect(all).toContain("signed-in readers can like, save and reply");
-  expect(all).toContain("when email is set up, anyone can subscribe and confirm their address");
+  expect(all).toContain("readers can bookmark articles, leave comments");
+  expect(all).toContain("subscribe by email when email delivery is enabled");
   expect(all).not.toMatch(/fictional|simulated|example:/i);
-  expect(all).toContain("every email has an unsubscribe link.");
+  expect(all).toContain("unsubscribe");
   expect(all).toContain("you're getting this because you subscribed to Harper.");
   expect(all).toContain("your notes are already a post.");
 });

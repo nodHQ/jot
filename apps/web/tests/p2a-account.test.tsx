@@ -311,7 +311,7 @@ test("legal pages carry a contents list and this round's facts", async () => {
   const { default: Terms } = await import("../src/app/terms/page");
   for (const Page of [Privacy, Terms]) {
     const html = renderToStaticMarkup(<Page />);
-    expect(html).toContain("last updated November 18, 2026");
+    expect(html).toContain("Last updated November 28, 2026");
     const links = [...html.matchAll(/href="#([a-z-]+)"/g)].map((m) => m[1]);
     const ids = [...html.matchAll(/<section id="([a-z-]+)"/g)].map((m) => m[1]);
     expect(links.length).toBeGreaterThan(4);
@@ -321,7 +321,7 @@ test("legal pages carry a contents list and this round's facts", async () => {
   const privacy = renderToStaticMarkup(<Privacy />).replace(/\s+/g, " ");
   for (const fact of [
     "HMAC-SHA256",
-    "raw addresses are not stored",
+    "Raw addresses are not stored",
     "the full page goes to your inbox",
     "looks up its DNS records",
     "block a reader from commenting",
@@ -331,7 +331,7 @@ test("legal pages carry a contents list and this round's facts", async () => {
     expect(privacy).toContain(fact);
   expect(privacy).not.toContain("contact whoever runs this copy of jot");
   const source = readFileSync(new URL("../src/components/legal.tsx", import.meta.url), "utf8");
-  expect(source).toContain("SceneHeader");
+  expect(source).toContain("<h1");
 });
 
 test("account deletion names the account on screen, so a session switched in another tab is refused", async () => {

@@ -8,7 +8,7 @@ import {
 } from "@/lib/post-metadata";
 import { cn } from "@/lib/utils";
 import { Header } from "@/components/shell";
-import { Article, appearanceClass } from "@/components/document";
+import { Article, appearanceClass, articleTextWidth } from "@/components/document";
 import { publicSnapshot } from "@/components/post-parts";
 import { EngagementPanel } from "@/components/engagement";
 import { Subscribe } from "@/components/subscribe";
@@ -52,7 +52,9 @@ export default async function Reading({
           appOrigin={appOrigin}
         />
         <div className="px-5 pb-24 sm:px-8">
-          <div className="mx-auto max-w-2xl space-y-12">
+          <div
+            className={cn("mx-auto w-full space-y-12", articleTextWidth[snapshot.appearance.width])}
+          >
             <EngagementPanel post={post} appPostUrl={appPostUrl} />
             <Subscribe compact username={post.author.username} name={post.author.name} />
           </div>

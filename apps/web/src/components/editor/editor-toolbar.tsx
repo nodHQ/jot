@@ -155,7 +155,7 @@ export function EditorToolbar({
   }
   return (
     <TooltipProvider delayDuration={300}>
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border bg-white px-1.5 sm:gap-2 sm:px-3">
+      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-white px-3 py-3 sm:gap-3 sm:px-4">
         {pages && (
           <TipButton
             label={pages.open ? "Hide pages" : "Show pages"}
@@ -217,7 +217,7 @@ export function EditorToolbar({
             );
           })}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1 max-sm:w-full sm:gap-2">
           <div className="mr-1 border-r border-border pr-2">
             <SaveStatus />
           </div>

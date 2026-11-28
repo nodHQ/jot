@@ -265,7 +265,11 @@ export function themeClass(theme: Snapshot["appearance"]["theme"]) {
 export function appearanceClass(appearance: Snapshot["appearance"]) {
   return cn("reader-theme", themeClass(appearance.theme), accents[appearance.accent]);
 }
-const textWidth = { narrow: "max-w-xl", standard: "max-w-[720px]", wide: "max-w-[840px]" };
+export const articleTextWidth = {
+  narrow: "max-w-xl",
+  standard: "max-w-[720px]",
+  wide: "max-w-[840px]",
+};
 // The cover reaches a step past the text column.
 const coverWidth = { narrow: "max-w-3xl", standard: "max-w-4xl", wide: "max-w-5xl" };
 const typefaces = {
@@ -326,7 +330,7 @@ export function Article({
   const a = snapshot.appearance;
   const cover = safeUrl(snapshot.cover, true);
   const face = typefaces[a.font] || typefaces.sans;
-  const width = cn("mx-auto w-full", textWidth[a.width] || textWidth.standard);
+  const width = cn("mx-auto w-full", articleTextWidth[a.width] || articleTextWidth.standard);
   const name = author.name || author.username;
   const profile = `/@${encodeURIComponent(author.username)}`;
   return (
@@ -387,7 +391,7 @@ export function Article({
                   <aside className="absolute right-full top-0 hidden h-full pr-12 min-[1400px]:block">
                     <nav
                       aria-label="Article sections"
-                      className="sticky top-28 grid w-48 gap-3 font-sans text-xs leading-5"
+                      className="sticky top-28 grid max-h-[calc(100dvh-8rem)] w-48 gap-3 overflow-y-auto overscroll-contain py-1 pr-2 font-sans text-xs leading-5"
                     >
                       {headings.map((h) => (
                         <a

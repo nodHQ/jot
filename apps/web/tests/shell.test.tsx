@@ -6,7 +6,9 @@ test("footer keeps repository and legal links without removed documentation link
   const html = renderToStaticMarkup(<Footer />);
   expect(html).toContain('href="https://github.com/toovinod/jot"');
   expect(html).not.toContain("/blob/main/docs/");
-  expect(html).toContain("/blob/main/LICENSE");
+  expect(html).not.toContain("/blob/main/LICENSE");
+  expect(html).toContain("open an issue");
+  expect(html).not.toContain("Report a bug");
   expect(html).toContain('href="/privacy"');
   expect(html).toContain('href="/terms"');
   expect(html).not.toContain("log in");

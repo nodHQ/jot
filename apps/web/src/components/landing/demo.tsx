@@ -555,13 +555,14 @@ export function Demo() {
   };
 
   return (
-    <section aria-label="Try jot" className="mx-auto max-w-7xl px-4 pt-20 md:px-8 md:pt-28">
-      <Reveal className="mb-12 grid items-end gap-6 md:grid-cols-2">
+    <section aria-label="Try jot" className="landing-container landing-section">
+      <Reveal className="mb-8 grid items-end md:mb-12 gap-6 md:grid-cols-2">
         <h2 className="max-w-[10em] font-display text-4xl font-medium leading-[1.03] tracking-[-0.045em] md:text-[56px]">
           try the editor.
         </h2>
         <p className="max-w-md text-lg leading-relaxed text-muted-foreground md:justify-self-end">
-          write, change the look, publish. everything here resets when you reload.
+          explore a page. switch between the page and Markdown, adjust its appearance, and try the
+          publishing controls.
         </p>
       </Reveal>
       <Reveal>
@@ -727,7 +728,7 @@ export function Demo() {
 
               {/* page */}
               <div className="flex min-h-0 min-w-0 flex-col">
-                <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
+                <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                   <div
                     role="tablist"
                     aria-label="View"

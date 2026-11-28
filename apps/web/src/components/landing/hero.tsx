@@ -20,8 +20,7 @@ export function Hero() {
           {...rise(0)}
           className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 py-1.5 pl-1.5 pr-3 font-mono text-xs backdrop-blur-md"
         >
-          <span className="rounded-full bg-white px-2 py-0.5 text-ink">open source</span>for notes
-          that deserve a link
+          <span className="rounded-full bg-white px-2 py-0.5 text-ink">open source</span>publishing
         </motion.p>
         <motion.h1
           {...rise(0.08)}
@@ -35,8 +34,8 @@ export function Hero() {
           {...rise(0.16)}
           className="on-sky mx-auto mt-6 max-w-xl text-lg font-medium leading-relaxed text-white"
         >
-          jot turns the notes you already have into a clean, readable page with its own link. no
-          blog to set up first.
+          write and publish articles with a visual editor, Markdown support, and a page you can make
+          your own.
         </motion.p>
         <motion.div {...rise(0.24)} className="mt-8 flex flex-wrap justify-center gap-3">
           <Button size="landing" variant="primary" asChild>

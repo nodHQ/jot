@@ -8,7 +8,7 @@ test("demo renders the sample note in sans", () => {
   const html = markup.replace(/<[^>]+>/g, "");
   expect(html).toContain("try the editor.");
   expect(html).toContain(
-    "write, change the look, publish. everything here resets when you reload.",
+    "explore a page. switch between the page and Markdown, adjust its appearance, and try the publishing controls.",
   );
   expect(html).toContain("what carried the load");
   expect(html).toContain("how we scaled postgres to a million reads a second");

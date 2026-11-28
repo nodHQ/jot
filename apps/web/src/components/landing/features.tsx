@@ -8,51 +8,51 @@ import { Reveal } from "./reveal";
 const features: { kind: CritterKind; title: string; body: string }[] = [
   {
     kind: "book",
-    title: "code that looks like code.",
+    title: "code, tables, and task lists.",
     body: "code blocks highlighted in common languages, with tables and task lists right next to your words.",
   },
   {
     kind: "page",
-    title: "speaks markdown.",
+    title: "Markdown import and export.",
     body: "paste Markdown and it renders. import a .md file, export one back out, and drop PNG, JPEG, GIF or WebP images straight in.",
   },
   {
     kind: "star",
-    title: "editions you can bring back.",
-    body: "every publish creates an edition. bring any of the latest 100 back into your draft without touching the live page.",
+    title: "published edition history.",
+    body: "restore an earlier published edition to your draft. review it before replacing the live page.",
   },
   {
     kind: "bookmark",
     title: "autosave, with a recovery copy.",
-    body: "drafts save as you type. a copy in your browser helps recover unsaved changes, and two open tabs never silently overwrite each other.",
+    body: "drafts save as you type, with browser recovery for unsaved changes and conflict checks when a page changes in another tab.",
   },
   {
     kind: "letter",
-    title: "an editor that won't rewrite you.",
-    body: "when your instance turns it on, AI suggests grammar fixes, structure and knowledge gaps. it never edits your text.",
+    title: "writing assistance you control.",
+    body: "ask AI questions about your draft or request an edit. review proposed changes before applying them.",
   },
   {
     kind: "plane",
-    title: "ready for feeds and sharing.",
+    title: "RSS and link previews.",
     body: "public pages go into RSS and the sitemap. add a subtitle and cover for richer link previews.",
   },
   {
     kind: "heart",
-    title: "publish on your schedule.",
-    body: "pick a time and jot publishes it then, checking every minute, with an optional email to subscribers.",
+    title: "scheduled publishing.",
+    body: "set a future publishing time. your current edition stays live while the next one waits to publish.",
   },
   {
     kind: "page",
     title: "your own domain.",
-    body: "on instances that offer it, serve your pages from a domain you own. add a TXT and a CNAME record, verify, and readers find you there.",
+    body: "where custom domains are enabled, connect a domain you own and publish under your own address.",
   },
 ];
 
 export function Features() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-24 md:px-8 md:py-32">
+    <section className="landing-container landing-section">
       <Reveal>
-        <div className="relative isolate overflow-hidden rounded-[28px] px-3 pb-40 pt-12 sm:px-8 md:rounded-[36px] md:px-14 md:pb-48 md:pt-16">
+        <div className="relative isolate overflow-hidden rounded-[28px] px-4 pb-40 pt-6 md:rounded-[36px] md:px-8 md:pb-48 md:pt-8">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             <PixelArt {...frameSky} fit="cover" soft />
             <Critter
@@ -70,15 +70,14 @@ export function Features() {
               className="absolute bottom-10 left-[46%] hidden size-10 animate-[hop_3.4s_ease-in-out_-2s_infinite] motion-reduce:animate-none sm:block"
             />
           </div>
-          <div className="mx-auto max-w-5xl rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(0,40,100,.5)] sm:p-10 md:p-12">
-            <h2 className="font-display text-4xl font-medium leading-[1.03] tracking-[-0.045em] md:text-5xl">
-              everything a page needs.
+          <div className="mx-auto max-w-5xl rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(0,40,100,.5)] md:p-8">
+            <h2 className="font-display text-4xl font-medium leading-[1.03] tracking-[-0.045em] md:text-[56px]">
+              tools for longer-term writing.
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              <span className="text-foreground">nothing it doesn&apos;t.</span> the details that
-              make a page hold up.
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              keep control of your drafts, published editions, and how readers find your work.
             </p>
-            <ul className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+            <ul className="mt-8 grid gap-x-12 md:mt-12 gap-y-8 md:grid-cols-2">
               {features.map((feature, i) => (
                 <motion.li
                   key={feature.title}

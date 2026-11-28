@@ -151,12 +151,12 @@ const notched =
 const stops: { title: string; body: string; stripe: string }[] = [
   {
     title: "paste it in",
-    body: "paste from Google Docs, Word or the web. headings, lists and links come along.",
+    body: "paste formatted text or import Markdown. edit headings, lists, links, and images in the same document.",
     stripe: "bg-[#bfe6ff]",
   },
   {
     title: "give it a look",
-    body: "pick a font, an accent and a reading width. drag the cover, title and bio into place.",
+    body: "choose a font, accent, theme, and reading width. arrange the header, cover, content, and author details.",
     stripe: "bg-[#ffe98a]",
   },
   {
@@ -168,13 +168,13 @@ const stops: { title: string; body: string; stripe: string }[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-20 py-24 md:py-32">
+    <section id="how" className="landing-section scroll-mt-20">
       <Landscape />
-      <div className="mx-auto max-w-5xl px-4 pt-16 md:px-8 md:pt-24">
-        <h2 className="max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.045em] md:text-[56px]">
-          from messy notes to a page people actually read.
+      <div className="landing-container pt-12 md:pt-16">
+        <h2 className="max-w-3xl font-display text-4xl font-medium leading-[1.03] tracking-[-0.045em] md:text-[56px]">
+          from draft to published.
         </h2>
-        <ol className="mt-12 grid gap-4 md:grid-cols-3">
+        <ol className="mt-8 grid gap-6 md:mt-12 md:grid-cols-3">
           {stops.map((stop, i) => (
             <motion.li
               key={stop.title}
@@ -182,7 +182,10 @@ export function HowItWorks() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.5, delay: i * 0.07 }}
-              className={cn("relative flex flex-col bg-foreground/[0.045] p-5 pb-8", notched)}
+              className={cn(
+                "relative flex flex-col bg-foreground/[0.045] p-6 pb-8 md:p-8",
+                notched,
+              )}
             >
               <span className="font-display text-4xl font-normal tracking-[-0.04em]">{i + 1}</span>
               <h3 className="mt-3 text-lg font-semibold tracking-[-0.02em]">{stop.title}</h3>
